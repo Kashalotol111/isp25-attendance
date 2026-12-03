@@ -45,7 +45,7 @@
                     <div class="w-8 h-8 sm:w-9 sm:h-9 bg-indigo-600 rounded-xl flex items-center justify-center font-bold text-white text-xs sm:text-sm">25</div>
                     <div>
                         <h1 class="text-sm sm:text-base font-bold text-white">ИСП-О-25</h1>
-                        <p id="user-info" class="text-[11px] sm:text-xs text-slate-400 font-medium truncate max-w-[200px] sm:max-w-none"></p>
+                        <p id="user-info" class="text-[11px] sm:text-xs text-slate-400 font-medium truncate max-w-[220px] sm:max-w-none"></p>
                     </div>
                 </div>
             </div>
@@ -57,52 +57,123 @@
         </header>
 
         <main class="flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full space-y-4 sm:space-y-6">
+            <!-- Вкладка Расписание -->
             <div id="view-schedule" class="space-y-4 sm:space-y-6">
                 <!-- Панель управления -->
                 <div class="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg">
-                    <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
-                        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
-                            <span class="text-xs font-semibold text-slate-400 uppercase">Дата:</span>
-                            <input type="date" id="attendance-date" class="bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-indigo-500">
+                    
+                    <!-- Переключатель режима даты (Одна дата / Период От-До) и выбор недели -->
+                    <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center bg-slate-950 p-1 border border-slate-800 rounded-xl">
+                                <button onclick="setDateMode('single')" id="btn-datemode-single" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">Одна дата</button>
+                                <button onclick="setDateMode('range')" id="btn-datemode-range" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">Период (От – До)</button>
+                            </div>
+
+                            <!-- Поле одной даты -->
+                            <div id="single-date-wrapper" class="flex items-center gap-2">
+                                <input type="date" id="attendance-date" class="bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <!-- Поля диапазона дат -->
+                            <div id="range-date-wrapper" class="hidden flex flex-wrap items-center gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-slate-400">От:</span>
+                                    <input type="date" id="schedule-date-from" class="bg-slate-950 border border-slate-800 px-2.5 py-1.5 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-slate-400">До:</span>
+                                    <input type="date" id="schedule-date-to" class="bg-slate-950 border border-slate-800 px-2.5 py-1.5 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
                         </div>
                         
-                        <!-- Выбор недели -->
-                        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-start bg-slate-950 p-1.5 border border-slate-800 rounded-2xl">
-                            <button onclick="setWeekFilter('odd')" id="btn-week-odd" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Нечетная</button>
-                            <button onclick="setWeekFilter('even')" id="btn-week-even" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Четная</button>
-                            <button onclick="setWeekFilter('current')" id="btn-week-current" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30">Текущая</button>
-                            <button onclick="setWeekFilter('all')" id="btn-week-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Все</button>
+                        <!-- Выбор недели (скрывается в режиме диапазона дат) -->
+                        <div id="week-selector-wrapper" class="flex items-center gap-1 bg-slate-950 p-1.5 border border-slate-800 rounded-2xl justify-between sm:justify-start">
+                            <button onclick="setWeekFilter('odd')" id="btn-week-odd" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Нечетная</button>
+                            <button onclick="setWeekFilter('even')" id="btn-week-even" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Четная</button>
+                            <button onclick="setWeekFilter('current')" id="btn-week-current" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30">Текущая</button>
+                            <button onclick="setWeekFilter('all')" id="btn-week-all" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Все</button>
                         </div>
                     </div>
 
-                    <!-- Выбор дня недели -->
-                    <div class="pt-3 border-t border-slate-800/80 flex flex-wrap gap-1.5 justify-center sm:justify-start">
-                        <button onclick="setDayFilter('all')" id="btn-day-all" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Все дни</button>
-                        <button onclick="setDayFilter('Понедельник')" id="btn-day-Понедельник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пн</button>
-                        <button onclick="setDayFilter('Вторник')" id="btn-day-Вторник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Вт</button>
-                        <button onclick="setDayFilter('Среда')" id="btn-day-Среда" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Ср</button>
-                        <button onclick="setDayFilter('Четверг')" id="btn-day-Четверг" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Чт</button>
-                        <button onclick="setDayFilter('Пятница')" id="btn-day-Пятница" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пт</button>
-                        <button onclick="setDayFilter('Суббота')" id="btn-day-Суббота" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Сб</button>
+                    <!-- Выбор дня недели и подгруппы -->
+                    <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row gap-3 justify-between items-center">
+                        <!-- Дни недели -->
+                        <div id="day-selector-wrapper" class="flex flex-wrap gap-1.5 justify-center sm:justify-start">
+                            <button onclick="setDayFilter('all')" id="btn-day-all" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Все дни</button>
+                            <button onclick="setDayFilter('Понедельник')" id="btn-day-Понедельник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пн</button>
+                            <button onclick="setDayFilter('Вторник')" id="btn-day-Вторник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Вт</button>
+                            <button onclick="setDayFilter('Среда')" id="btn-day-Среда" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Ср</button>
+                            <button onclick="setDayFilter('Четверг')" id="btn-day-Четверг" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Чт</button>
+                            <button onclick="setDayFilter('Пятница')" id="btn-day-Пятница" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пт</button>
+                            <button onclick="setDayFilter('Суббота')" id="btn-day-Суббота" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Сб</button>
+                        </div>
+
+                        <!-- Фильтр подгрупп -->
+                        <div class="flex items-center gap-1 bg-slate-950 p-1 border border-slate-800 rounded-xl shrink-0">
+                            <button onclick="setSubgroupFilter('all')" id="btn-sub-all" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">Все подгр.</button>
+                            <button onclick="setSubgroupFilter('1')" id="btn-sub-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">1 подгр.</button>
+                            <button onclick="setSubgroupFilter('2')" id="btn-sub-2" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">2 подгр.</button>
+                        </div>
                     </div>
                 </div>
+
                 <div id="schedule-container" class="space-y-4 sm:space-y-6"></div>
             </div>
 
+            <!-- Вкладка Статистика -->
             <div id="view-stats" class="hidden space-y-4">
                 <div class="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
-                    <h2 id="stats-title" class="text-sm sm:text-base font-bold text-white">Статистика</h2>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                        <div>
+                            <h2 id="stats-title" class="text-sm sm:text-base font-bold text-white">Статистика</h2>
+                            <p id="stats-period-label" class="text-xs text-slate-400 mt-0.5"></p>
+                        </div>
+                        <button id="btn-export-csv" onclick="exportStatsCSV()" class="hidden px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-600/30 rounded-xl text-xs font-semibold transition self-start sm:self-auto">
+                            📥 Скачать ведомость (Excel/CSV)
+                        </button>
+                    </div>
+
+                    <!-- Панель фильтров периода для статистики -->
+                    <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setStatsPeriod('week')" id="btn-stat-week" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white">Текущая неделя</button>
+                            <button onclick="setStatsPeriod('month')" id="btn-stat-month" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800">Текущий месяц</button>
+                            <button onclick="setStatsPeriod('all')" id="btn-stat-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800">Всё время</button>
+                            <button onclick="setStatsPeriod('custom')" id="btn-stat-custom" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800">От – До</button>
+                        </div>
+
+                        <div id="stats-custom-dates" class="hidden flex flex-wrap items-center gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs text-slate-400">От:</span>
+                                <input type="date" id="stats-date-from" onchange="loadStats()" class="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs text-slate-400">До:</span>
+                                <input type="date" id="stats-date-to" onchange="loadStats()" class="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Сводные карточки часов -->
+                    <div id="stats-summary-cards" class="grid grid-cols-3 gap-2.5 sm:gap-4"></div>
+
+                    <!-- Таблица -->
                     <div id="stats-container" class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0"></div>
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- Модалки -->
+    <!-- Модалка: Детали пропусков студента -->
     <div id="student-detail-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col">
             <div class="flex justify-between items-center mb-3 pb-2.5 border-b border-slate-800">
-                <h3 id="student-modal-title" class="text-sm sm:text-base font-bold text-white truncate pr-2">История пропусков</h3>
+                <div>
+                    <h3 id="student-modal-title" class="text-sm sm:text-base font-bold text-white truncate pr-2">История пропусков</h3>
+                    <p id="student-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
                 <button onclick="closeModal('student-detail-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
             </div>
             <div id="student-absences-container" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm"></div>
@@ -112,6 +183,7 @@
         </div>
     </div>
 
+    <!-- Модалка: Посещаемость -->
     <div id="attendance-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col">
             <div class="flex justify-between items-center mb-3 pb-2.5 border-b border-slate-800">
@@ -126,29 +198,83 @@
         </div>
     </div>
 
+    <!-- Модалка: Редактирование ДЗ + Загрузка файла -->
     <div id="homework-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center pb-2.5 border-b border-slate-800">
-                <h3 class="text-sm sm:text-base font-bold text-white">Редактирование ДЗ</h3>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-white">Редактирование ДЗ</h3>
+                    <p id="hw-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
                 <button onclick="closeModal('homework-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
             </div>
             <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Домашнее задание на эту дату</label>
-                    <textarea id="hw-text-input" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Задание на эту дату</label>
+                    <textarea id="hw-text-input" rows="3" placeholder="Введите текст домашнего задания..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                </div>
+                <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase">Прикрепить файл (документ или фото)</label>
+                    <input type="file" id="hw-file-upload" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.png,.jpg,.jpeg,.webp" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+                    <p id="hw-upload-status" class="text-[11px] text-slate-400"></p>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Ссылка на файл</label>
-                    <input type="text" id="hw-file-input" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Или ссылка на файл / облако</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="hw-file-input" placeholder="https://..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <button type="button" onclick="document.getElementById('hw-file-input').value=''; document.getElementById('hw-file-upload').value='';" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs">Очистить</button>
+                    </div>
                 </div>
             </div>
             <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row justify-end gap-2.5">
                 <button onclick="closeModal('homework-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold">Отмена</button>
-                <button onclick="saveHomework()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold">Сохранить</button>
+                <button id="btn-save-hw" onclick="saveHomework()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Сохранить</button>
             </div>
         </div>
     </div>
 
+    <!-- Модалка: Замена и аудитория (для Старосты и Зама) -->
+    <div id="override-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center pb-2.5 border-b border-slate-800">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-white">Замена и аудитория</h3>
+                    <p id="override-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('override-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Аудитория (кабинет)</label>
+                    <input type="text" id="ov-room-input" placeholder="Например: 305 или Спортзал" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Предмет</label>
+                    <input type="text" id="ov-subject-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Преподаватель</label>
+                    <input type="text" id="ov-teacher-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="flex flex-col gap-2 pt-1">
+                    <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer">
+                        <input type="checkbox" id="ov-replacement-check" class="w-4 h-4 rounded accent-indigo-600">
+                        <span>Отметить как замену (🔄 Замена)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 text-xs text-rose-400 cursor-pointer">
+                        <input type="checkbox" id="ov-cancelled-check" class="w-4 h-4 rounded accent-rose-600">
+                        <span>Пара отменена (❌ Отменена)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row justify-end gap-2.5">
+                <button onclick="closeModal('override-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold">Отмена</button>
+                <button onclick="saveOverride()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Детали пары для студента -->
     <div id="pair-detail-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center pb-2.5 border-b border-slate-800">
@@ -164,13 +290,23 @@
 
     <script>
         const user = JSON.parse(localStorage.getItem('user'));
+        const canManage = user && (user.role === 'admin' || user.role === 'zam');
+        const canViewGroupStats = user && (user.role === 'admin' || user.role === 'zam' || user.role === 'kurator');
+
         let currentWeekFilter = 'odd';
         let currentDayFilter = 'all';
+        let currentSubgroupFilter = 'all';
+        let currentDateMode = 'single'; // 'single' | 'range'
+        let currentStatsPeriod = 'week'; // 'week' | 'month' | 'all' | 'custom'
+
         let editScheduleId = null;
         let editScheduleDate = null;
         let currentScheduleId = null;
         let currentPairSubgroup = null;
         let currentAttendanceDate = null;
+        let lastLoadedStats = [];
+
+        window.scheduleItemsMap = {};
 
         const daysMap = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         const dayNamesList = ['all', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -191,15 +327,26 @@
             return `${year}-${month}-${day}`;
         }
 
+        function parseLocalISO(isoStr) {
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
         function formatDateFriendly(isoStr) {
             if (!isoStr) return '';
-            const [y, m, d] = isoStr.split('-');
+            const clean = isoStr.split('T')[0];
+            const [y, m, d] = clean.split('-');
             return `${d}.${m}.${y.slice(-2)}`;
         }
 
+        function formatHoursAndPairs(pairsCount) {
+            const count = Number(pairsCount) || 0;
+            const hours = count * 2;
+            return `${hours} ч. (${count} н.)`;
+        }
+
         function getAcademicWeekType(dateStr) {
-            const [y, m, d] = dateStr.split('-');
-            const dateObj = new Date(y, m - 1, d);
+            const dateObj = parseLocalISO(dateStr);
             let year = dateObj.getFullYear();
             if (dateObj.getMonth() < 8) year -= 1;
             
@@ -214,8 +361,7 @@
         }
 
         function getWeekDates(baseDateStr) {
-            const [y, m, d] = baseDateStr.split('-');
-            const localDate = new Date(y, m - 1, d);
+            const localDate = parseLocalISO(baseDateStr);
             const dayOfWeek = localDate.getDay();
             const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
             
@@ -231,28 +377,102 @@
             return result;
         }
 
+        function getCurrentWeekRange() {
+            const todayStr = getLocalISO(new Date());
+            const week = getWeekDates(todayStr);
+            return { from: week['Понедельник'], to: week['Воскресенье'] };
+        }
+
+        function getCurrentMonthRange() {
+            const now = new Date();
+            const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            return { from: getLocalISO(firstDay), to: getLocalISO(lastDay) };
+        }
+
+        function getRoleLabel(role) {
+            if (role === 'admin') return 'Староста';
+            if (role === 'zam') return 'Зам. старосты';
+            if (role === 'kurator') return 'Куратор';
+            return 'Студент';
+        }
+
         if (user) {
             document.getElementById('login-view').classList.add('hidden');
             document.getElementById('app-view').classList.remove('hidden');
-            document.getElementById('user-info').textContent = `${user.full_name} (${user.role === 'admin' ? 'Староста' : user.role === 'kurator' ? 'Куратор' : 'Студент'})`;
+            document.getElementById('user-info').textContent = `${user.full_name} (${getRoleLabel(user.role)})`;
             
             const todayStr = getLocalISO(new Date());
             document.getElementById('attendance-date').value = todayStr;
+
+            // Инициализация диапазона дат по умолчанию (текущая неделя Пн - Сб)
+            const weekDates = getWeekDates(todayStr);
+            document.getElementById('schedule-date-from').value = weekDates['Понедельник'];
+            document.getElementById('schedule-date-to').value = weekDates['Суббота'];
             
             currentWeekFilter = getAcademicWeekType(todayStr);
             currentDayFilter = daysMap[new Date().getDay()] || 'Понедельник';
-            if(currentDayFilter === 'Воскресенье') currentDayFilter = 'all';
+            if (currentDayFilter === 'Воскресенье') currentDayFilter = 'all';
 
             updateWeekButtons();
             updateDayButtons();
+            updateSubgroupButtons();
             loadSchedule();
+        }
+
+        // --- Управление режимами дат и фильтрами расписания ---
+        function setDateMode(mode) {
+            currentDateMode = mode;
+            const btnSingle = document.getElementById('btn-datemode-single');
+            const btnRange = document.getElementById('btn-datemode-range');
+            const singleWrap = document.getElementById('single-date-wrapper');
+            const rangeWrap = document.getElementById('range-date-wrapper');
+            const weekWrap = document.getElementById('week-selector-wrapper');
+            const dayWrap = document.getElementById('day-selector-wrapper');
+
+            if (mode === 'single') {
+                btnSingle.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white';
+                btnRange.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+                singleWrap.classList.remove('hidden');
+                rangeWrap.classList.add('hidden');
+                weekWrap.classList.remove('hidden');
+                dayWrap.classList.remove('hidden');
+            } else {
+                btnRange.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white';
+                btnSingle.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+                singleWrap.classList.add('hidden');
+                rangeWrap.classList.remove('hidden');
+                weekWrap.classList.add('hidden');
+                dayWrap.classList.add('hidden');
+            }
+            loadSchedule();
+        }
+
+        document.getElementById('schedule-date-from').addEventListener('change', loadSchedule);
+        document.getElementById('schedule-date-to').addEventListener('change', loadSchedule);
+
+        function setSubgroupFilter(sub) {
+            currentSubgroupFilter = sub;
+            updateSubgroupButtons();
+            loadSchedule();
+        }
+
+        function updateSubgroupButtons() {
+            ['all', '1', '2'].forEach(s => {
+                const btn = document.getElementById(`btn-sub-${s}`);
+                if (btn) {
+                    btn.className = s === currentSubgroupFilter
+                        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white'
+                        : 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+                }
+            });
         }
 
         function updateWeekButtons() {
             ['odd', 'even', 'current', 'all'].forEach(w => {
                 const btn = document.getElementById(`btn-week-${w}`);
                 if (btn) {
-                    if(w === 'current') {
+                    if (w === 'current') {
                         btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30';
                     } else {
                         btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white';
@@ -288,8 +508,7 @@
                 if (week === realCurrentWeek) {
                     dateInput.value = todayStr;
                 } else {
-                    const [y, m, d] = todayStr.split('-');
-                    let targetDate = new Date(y, m - 1, d);
+                    let targetDate = parseLocalISO(todayStr);
                     targetDate.setDate(targetDate.getDate() + 7);
                     dateInput.value = getLocalISO(targetDate);
                 }
@@ -316,8 +535,8 @@
 
         document.getElementById('attendance-date').addEventListener('change', (e) => {
             const val = e.target.value;
-            const [y, m, d] = val.split('-');
-            const dateObj = new Date(y, m - 1, d);
+            if (!val) return;
+            const dateObj = parseLocalISO(val);
             
             currentDayFilter = daysMap[dateObj.getDay()];
             currentWeekFilter = getAcademicWeekType(val);
@@ -327,6 +546,7 @@
             loadSchedule();
         });
 
+        // --- Авторизация и вкладки ---
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const login = document.getElementById('login').value.trim();
@@ -367,118 +587,178 @@
                 btn1.className = 'flex-1 sm:flex-none px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
                 v2.classList.remove('hidden');
                 v1.classList.add('hidden');
-                loadStats();
+                setStatsPeriod(currentStatsPeriod);
             }
         }
 
+        // --- Загрузка расписания (поддерживает и Одну дату, и Диапазон От-До) ---
         async function loadSchedule() {
-            let dateInput = document.getElementById('attendance-date').value;
-            if (!dateInput) {
-                dateInput = getLocalISO(new Date());
-                document.getElementById('attendance-date').value = dateInput;
-            }
+            const container = document.getElementById('schedule-container');
+            container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-xs">Загрузка расписания...</div>`;
+            window.scheduleItemsMap = {};
 
-            const weekDates = getWeekDates(dateInput);
-            const queryWeek = currentWeekFilter === 'all' ? 'all' : currentWeekFilter;
-            
             try {
-                let schedule = [];
+                let dayBlocks = []; // массив { dateIso, dayName, items }
 
-                if (currentDayFilter === 'all') {
-                    const daysToFetch = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-                    const promises = daysToFetch.map(day => 
-                        fetch(`/api/schedule?week=${queryWeek}&date=${weekDates[day]}&day=${day}&user_id=${user.id}&role=${user.role}`).then(r => r.json())
-                    );
-                    const results = await Promise.all(promises);
-                    schedule = results.flat();
+                if (currentDateMode === 'range') {
+                    const fromVal = document.getElementById('schedule-date-from').value;
+                    const toVal = document.getElementById('schedule-date-to').value;
+                    if (!fromVal || !toVal) {
+                        container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-xs">Выберите даты «От» и «До».</div>`;
+                        return;
+                    }
+
+                    const start = parseLocalISO(fromVal);
+                    const end = parseLocalISO(toVal);
+                    if (start > end) {
+                        container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-rose-400 text-xs">Дата «От» не может быть позже даты «До».</div>`;
+                        return;
+                    }
+
+                    const datesList = [];
+                    const cursor = new Date(start);
+                    let safetyCounter = 0;
+                    while (cursor <= end && safetyCounter < 31) {
+                        const iso = getLocalISO(cursor);
+                        const dName = daysMap[cursor.getDay()];
+                        if (dName !== 'Воскресенье') {
+                            datesList.push({ iso, dName, weekType: getAcademicWeekType(iso) });
+                        }
+                        cursor.setDate(cursor.getDate() + 1);
+                        safetyCounter++;
+                    }
+
+                    const responses = await Promise.all(datesList.map(async dInfo => {
+                        const res = await fetch(`/api/schedule?week=${dInfo.weekType}&date=${dInfo.iso}&day=${dInfo.dName}&user_id=${user.id}&role=${user.role}`);
+                        const items = await res.json();
+                        return { dateIso: dInfo.iso, dayName: dInfo.dName, items };
+                    }));
+
+                    dayBlocks = responses.filter(b => b.items && b.items.length > 0);
                 } else {
-                    const res = await fetch(`/api/schedule?week=${queryWeek}&date=${dateInput}&day=${currentDayFilter}&user_id=${user.id}&role=${user.role}`);
-                    schedule = await res.json();
+                    let dateInput = document.getElementById('attendance-date').value;
+                    if (!dateInput) {
+                        dateInput = getLocalISO(new Date());
+                        document.getElementById('attendance-date').value = dateInput;
+                    }
+
+                    const weekDates = getWeekDates(dateInput);
+                    const queryWeek = currentWeekFilter === 'all' ? 'all' : currentWeekFilter;
+
+                    if (currentDayFilter === 'all') {
+                        const daysToFetch = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+                        const responses = await Promise.all(daysToFetch.map(async day => {
+                            const dIso = weekDates[day];
+                            const res = await fetch(`/api/schedule?week=${queryWeek}&date=${dIso}&day=${day}&user_id=${user.id}&role=${user.role}`);
+                            const items = await res.json();
+                            return { dateIso: dIso, dayName: day, items };
+                        }));
+                        dayBlocks = responses.filter(b => b.items && b.items.length > 0);
+                    } else {
+                        const res = await fetch(`/api/schedule?week=${queryWeek}&date=${dateInput}&day=${currentDayFilter}&user_id=${user.id}&role=${user.role}`);
+                        const items = await res.json();
+                        if (items && items.length > 0) {
+                            dayBlocks = [{ dateIso: dateInput, dayName: currentDayFilter, items }];
+                        }
+                    }
                 }
 
-                const container = document.getElementById('schedule-container');
-                if (schedule.length === 0) {
-                    container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl sm:rounded-3xl p-8 text-center text-slate-400 text-xs sm:text-sm">Расписание не найдено.</div>`;
+                // Фильтрация по подгруппам
+                if (currentSubgroupFilter !== 'all') {
+                    dayBlocks = dayBlocks.map(block => ({
+                        ...block,
+                        items: block.items.filter(item => {
+                            const sub = String(item.subgroup || '').trim();
+                            return !sub || sub === 'Общая' || sub === currentSubgroupFilter;
+                        })
+                    })).filter(b => b.items.length > 0);
+                }
+
+                if (dayBlocks.length === 0) {
+                    container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl sm:rounded-3xl p-8 text-center text-slate-400 text-xs sm:text-sm">Расписание на выбранные параметры не найдено.</div>`;
                     return;
                 }
 
+                // Проверка статусов выполнения ДЗ для студента
                 let completedMap = {};
                 if (user.role === 'student') {
-                    const statusPromises = schedule.map(async item => {
-                        const itemDate = weekDates[item.day_of_week];
-                        if (itemDate) {
-                            const statusRes = await fetch(`/api/homework-status?student_id=${user.id}&date=${itemDate}&schedule_id=${item.id}`);
-                            const statusData = await statusRes.json();
-                            if (statusData.is_completed) completedMap[item.id + '_' + itemDate] = true;
-                        }
-                    });
-                    await Promise.all(statusPromises);
+                    const allPairs = dayBlocks.flatMap(b => b.items.map(it => ({ item: it, dateIso: b.dateIso })));
+                    await Promise.all(allPairs.map(async ({ item, dateIso }) => {
+                        if (!item.homework) return;
+                        const statusRes = await fetch(`/api/homework-status?student_id=${user.id}&date=${dateIso}&schedule_id=${item.id}`);
+                        const statusData = await statusRes.json();
+                        if (statusData.is_completed) completedMap[`${item.id}_${dateIso}`] = true;
+                    }));
                 }
 
-                const daysOrder = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-                const grouped = {};
-                schedule.forEach(item => {
-                    if (!grouped[item.day_of_week]) grouped[item.day_of_week] = [];
-                    grouped[item.day_of_week].push(item);
-                });
+                container.innerHTML = dayBlocks.map(block => {
+                    const { dateIso, dayName, items } = block;
+                    const formattedDate = formatDateFriendly(dateIso);
 
-                container.innerHTML = Object.keys(grouped).sort((a, b) => daysOrder.indexOf(a) - daysOrder.indexOf(b)).map(day => {
-                    const dayPairs = grouped[day];
-                    const dayDateIso = weekDates[day] || dateInput; 
-                    const formattedDate = formatDateFriendly(dayDateIso);
-                    
                     return `
                         <div class="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl space-y-3.5">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                                 <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                     <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></span>
-                                    ${day} (${formattedDate})
+                                    ${dayName} (${formattedDate})
                                 </h2>
-                                <span class="text-xs text-slate-500 font-medium">${dayPairs.length} пары</span>
+                                <span class="text-xs text-slate-500 font-medium">${items.length} ${items.length === 1 ? 'пара' : items.length < 5 ? 'пары' : 'пар'}</span>
                             </div>
                             <div class="space-y-3">
-                                ${dayPairs.map(item => {
-                                    const isDone = completedMap[item.id + '_' + dayDateIso];
-                                    const safeSubject = (item.subject || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                                    const safeHw = (item.homework || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                                    
+                                ${items.map(item => {
+                                    const itemKey = `${item.id}_${dateIso}`;
+                                    window.scheduleItemsMap[itemKey] = { ...item, dateIso };
+
+                                    const isDone = completedMap[itemKey];
                                     const timeStr = pairTimes[item.pair_number] || '';
                                     const roomStr = item.room ? `Ауд. ${item.room}` : '';
-                                    
+                                    const isCancelled = !!item.is_cancelled;
+                                    const isReplacement = !!item.is_replacement;
+
+                                    let cardBorder = 'border-slate-800/80';
+                                    if (isCancelled) cardBorder = 'border-rose-500/40 bg-rose-950/10 opacity-75';
+                                    else if (isDone) cardBorder = 'border-emerald-500/40 bg-emerald-950/10';
+                                    else if (isReplacement) cardBorder = 'border-amber-500/40 bg-amber-950/10';
+
                                     return `
-                                        <div onclick="handlePairClick(${item.id}, '${safeSubject}', '${safeHw}', '${item.homework_file || ''}', '${dayDateIso}')" 
-                                             class="p-3.5 sm:p-4 bg-slate-950/60 border ${isDone ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-slate-800/80'} rounded-2xl flex flex-col gap-3 hover:border-indigo-500/50 transition cursor-pointer">
-                                            <div class="space-y-1">
+                                        <div onclick="handlePairClick('${itemKey}')" 
+                                             class="p-3.5 sm:p-4 bg-slate-950/60 border ${cardBorder} rounded-2xl flex flex-col gap-3 hover:border-indigo-500/50 transition cursor-pointer">
+                                            <div class="space-y-1.5">
                                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                                     <span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg text-[11px] sm:text-xs font-semibold">Пара ${item.pair_number}</span>
                                                     ${timeStr ? `<span class="px-2 py-0.5 bg-slate-900 text-slate-300 border border-slate-800 rounded-lg text-[11px]">🕒 ${timeStr}</span>` : ''}
                                                     ${roomStr ? `<span class="px-2 py-0.5 bg-slate-900 text-amber-400 border border-slate-800 rounded-lg text-[11px] font-semibold">🚪 ${roomStr}</span>` : ''}
                                                     <span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[11px] sm:text-xs">Подгруппа: ${item.subgroup || 'Общая'}</span>
+                                                    ${isReplacement && !isCancelled ? '<span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-[11px] font-semibold">🔄 Замена</span>' : ''}
+                                                    ${isCancelled ? '<span class="px-2 py-0.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg text-[11px] font-semibold">❌ Отменена</span>' : ''}
                                                     ${isDone ? '<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg text-[11px] font-semibold">✓ Выполнено</span>' : ''}
                                                     <span class="text-[11px] sm:text-xs text-slate-500 ml-auto">${item.week_type === 'even' ? 'Четная' : 'Нечетная'}</span>
                                                 </div>
-                                                <h3 class="font-semibold text-white text-xs sm:text-sm mt-1">${item.subject}</h3>
+                                                <h3 class="font-semibold text-white text-xs sm:text-sm mt-1 ${isCancelled ? 'line-through text-slate-400' : ''}">${item.subject}</h3>
                                                 <p class="text-[11px] sm:text-xs text-slate-400">Преподаватель: <span class="text-slate-300">${item.teacher || 'Не указан'}</span></p>
                                                 ${item.homework ? `
                                                     <div class="mt-2 text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-900/30 p-2.5 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                                                        <span><b>ДЗ:</b> ${item.homework}</span>
-                                                        ${item.homework_file ? `<a href="${item.homework_file}" target="_blank" onclick="event.stopPropagation()" class="text-indigo-400 hover:underline font-medium shrink-0">📎 Файл</a>` : ''}
+                                                        <span class="whitespace-pre-line"><b>ДЗ:</b> ${item.homework}</span>
+                                                        ${item.homework_file ? `<a href="${item.homework_file}" target="_blank" onclick="event.stopPropagation()" class="text-indigo-400 hover:underline font-medium shrink-0">📎 Открыть файл</a>` : ''}
                                                     </div>
                                                 ` : ''}
                                             </div>
-                                            <div class="flex items-center gap-2 w-full justify-between pt-2 border-t border-slate-900" onclick="event.stopPropagation()">
+                                            <div class="flex flex-wrap items-center gap-2 w-full justify-between pt-2 border-t border-slate-900" onclick="event.stopPropagation()">
                                                 ${user.role === 'student' && item.homework ? `
-                                                    <button onclick="toggleHomeworkStatus(${item.id}, ${!isDone}, '${dayDateIso}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isDone ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white'}">
+                                                    <button onclick="toggleHomeworkStatus(${item.id}, ${!isDone}, '${dateIso}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isDone ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white'}">
                                                         ${isDone ? 'Снять отметку' : '✓ Сделано'}
                                                     </button>
                                                 ` : '<div></div>'}
                                                 
-                                                ${user.role === 'admin' ? `
-                                                    <div class="flex items-center gap-2 ml-auto">
-                                                        <button onclick="openAttendanceModal(${item.id}, '${safeSubject}', '${item.subgroup || ''}', '${dayDateIso}')" class="px-3 py-2 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-600/20 transition rounded-xl text-xs font-semibold">
+                                                ${canManage ? `
+                                                    <div class="flex flex-wrap items-center gap-2 ml-auto">
+                                                        <button onclick="openOverrideModal('${itemKey}')" class="px-3 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 transition rounded-xl text-xs font-medium">
+                                                            Замена / Каб.
+                                                        </button>
+                                                        <button onclick="openAttendanceModal('${itemKey}')" class="px-3 py-2 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-600/20 transition rounded-xl text-xs font-semibold">
                                                             Посещаемость
                                                         </button>
-                                                        <button onclick="openHomeworkModal(${item.id}, '${safeHw}', '${item.homework_file || ''}', '${dayDateIso}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition rounded-xl text-xs font-medium">
+                                                        <button onclick="openHomeworkModal('${itemKey}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition rounded-xl text-xs font-medium">
                                                             ДЗ
                                                         </button>
                                                     </div>
@@ -491,7 +771,10 @@
                         </div>
                     `;
                 }).join('');
-            } catch (err) { console.error(err); }
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<div class="bg-slate-900/60 border border-rose-900/40 rounded-2xl p-6 text-center text-rose-400 text-xs">Ошибка загрузки расписания.</div>`;
+            }
         }
 
         async function toggleHomeworkStatus(scheduleId, isCompleted, dateStr) {
@@ -506,10 +789,12 @@
             } catch (err) { alert('Ошибка сервера'); }
         }
 
-        async function handlePairClick(scheduleId, subject, hw, file, dateStr) {
-            if (user.role === 'admin' || user.role === 'kurator') return; 
-            
-            document.getElementById('detail-subject-title').textContent = subject;
+        async function handlePairClick(itemKey) {
+            if (canManage || user.role === 'kurator') return;
+            const item = window.scheduleItemsMap[itemKey];
+            if (!item) return;
+
+            document.getElementById('detail-subject-title').textContent = item.subject;
             const content = document.getElementById('pair-detail-content');
             
             content.innerHTML = '<p class="text-slate-400 text-xs">Загрузка информации...</p>';
@@ -517,8 +802,8 @@
 
             try {
                 const [attRes, statusRes] = await Promise.all([
-                    fetch(`/api/attendance?date=${dateStr}&schedule_id=${scheduleId}`),
-                    fetch(`/api/homework-status?student_id=${user.id}&date=${dateStr}&schedule_id=${scheduleId}`)
+                    fetch(`/api/attendance?date=${item.dateIso}&schedule_id=${item.id}`),
+                    fetch(`/api/homework-status?student_id=${user.id}&date=${item.dateIso}&schedule_id=${item.id}`)
                 ]);
                 const attendance = await attRes.json();
                 const statusData = await statusRes.json();
@@ -526,14 +811,19 @@
 
                 let statusText = '<span class="text-emerald-400 font-semibold">Присутствует / Не отмечен</span>';
                 if (myRecord) {
-                    if (myRecord.status === 'absent_invalid') statusText = '<span class="text-rose-400 font-semibold">Н (Неуважительная причина)</span>';
-                    if (myRecord.status === 'absent_valid') statusText = '<span class="text-amber-400 font-semibold">Н (Уважительная причина)</span>';
+                    if (myRecord.status === 'absent_invalid') statusText = '<span class="text-rose-400 font-semibold">Н — 2 ч. (Неуважительная причина)</span>';
+                    if (myRecord.status === 'absent_valid') statusText = '<span class="text-amber-400 font-semibold">Н — 2 ч. (Уважительная причина)</span>';
                 }
 
                 content.innerHTML = `
                     <div class="space-y-3">
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <p class="text-[11px] text-slate-400 uppercase font-semibold">Детали пары (${formatDateFriendly(item.dateIso)}):</p>
+                            <p class="text-xs text-slate-300"><b>Время:</b> ${pairTimes[item.pair_number] || '—'} ${item.room ? `• <b>Аудитория:</b> ${item.room}` : ''}</p>
+                            <p class="text-xs text-slate-300"><b>Преподаватель:</b> ${item.teacher || 'Не указан'}</p>
+                        </div>
                         <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
-                            <p class="text-[11px] text-slate-400 uppercase font-semibold mb-1">Ваш статус на ${formatDateFriendly(dateStr)}:</p>
+                            <p class="text-[11px] text-slate-400 uppercase font-semibold mb-1">Ваш статус посещаемости:</p>
                             <p class="text-xs sm:text-sm">${statusText}</p>
                             ${myRecord && myRecord.comment ? `<p class="text-xs text-slate-400 mt-2"><b>Комментарий:</b> ${myRecord.comment}</p>` : ''}
                         </div>
@@ -542,48 +832,165 @@
                                 <p class="text-[11px] text-slate-400 uppercase font-semibold">Домашнее задание:</p>
                                 <span class="text-xs font-semibold ${statusData.is_completed ? 'text-emerald-400' : 'text-slate-500'}">${statusData.is_completed ? '✓ Выполнено вами' : 'Не выполнено'}</span>
                             </div>
-                            <p class="text-white text-xs sm:text-sm">${hw || 'Не задано'}</p>
-                            ${file ? `<div><a href="${file}" target="_blank" class="text-indigo-400 hover:underline text-xs font-semibold inline-flex items-center gap-1">📎 Открыть файл</a></div>` : ''}
+                            <p class="text-white text-xs sm:text-sm whitespace-pre-line">${item.homework || 'Не задано'}</p>
+                            ${item.homework_file ? `<div><a href="${item.homework_file}" target="_blank" class="text-indigo-400 hover:underline text-xs font-semibold inline-flex items-center gap-1">📎 Открыть прикреплённый файл</a></div>` : ''}
                         </div>
                     </div>
                 `;
             } catch (err) { content.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки</p>'; }
         }
 
-        function openHomeworkModal(id, hw, file, dateStr) {
-            editScheduleId = id;
-            editScheduleDate = dateStr;
-            document.getElementById('hw-text-input').value = hw;
-            document.getElementById('hw-file-input').value = file;
+        // --- Модалка ДЗ и загрузка файлов ---
+        function openHomeworkModal(itemKey) {
+            const item = window.scheduleItemsMap[itemKey];
+            if (!item) return;
+
+            editScheduleId = item.id;
+            editScheduleDate = item.dateIso;
+            document.getElementById('hw-modal-subtitle').textContent = `${item.subject} — ${formatDateFriendly(item.dateIso)}`;
+            document.getElementById('hw-text-input').value = item.homework || '';
+            document.getElementById('hw-file-input').value = item.homework_file || '';
+            document.getElementById('hw-file-upload').value = '';
+            document.getElementById('hw-upload-status').textContent = '';
             document.getElementById('homework-modal').classList.remove('hidden');
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
         }
 
         async function saveHomework() {
             const homework = document.getElementById('hw-text-input').value;
-            const homework_file = document.getElementById('hw-file-input').value;
+            let homework_file = document.getElementById('hw-file-input').value.trim();
+            const fileInput = document.getElementById('hw-file-upload');
+            const statusEl = document.getElementById('hw-upload-status');
+            const saveBtn = document.getElementById('btn-save-hw');
+
             try {
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Сохранение...';
+
+                if (fileInput.files && fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    if (file.size > 8 * 1024 * 1024) {
+                        alert('Файл слишком большой (максимум 8 МБ).');
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = 'Сохранить';
+                        return;
+                    }
+
+                    statusEl.textContent = 'Загрузка файла на сервер...';
+                    const base64Data = await readFileAsBase64(file);
+                    const uploadRes = await fetch('/api/upload', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            filename: file.name,
+                            mime_type: file.type,
+                            data_base64: base64Data,
+                            userRole: user.role
+                        })
+                    });
+
+                    if (uploadRes.ok) {
+                        const uploadData = await uploadRes.json();
+                        homework_file = uploadData.url;
+                    } else {
+                        alert('Не удалось загрузить файл (проверьте обновление server.js).');
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = 'Сохранить';
+                        return;
+                    }
+                }
+
                 const res = await fetch('/api/schedule/update', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ schedule_id: editScheduleId, date: editScheduleDate, homework, homework_file, userRole: user.role })
                 });
-                if (res.ok) { closeModal('homework-modal'); loadSchedule(); }
-                else { alert('Ошибка сохранения ДЗ'); }
+
+                if (res.ok) {
+                    closeModal('homework-modal');
+                    loadSchedule();
+                } else {
+                    alert('Ошибка сохранения ДЗ');
+                }
+            } catch (err) {
+                alert('Ошибка сервера');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить';
+            }
+        }
+
+        // --- Модалка Замены и Аудитории ---
+        function openOverrideModal(itemKey) {
+            const item = window.scheduleItemsMap[itemKey];
+            if (!item) return;
+
+            editScheduleId = item.id;
+            editScheduleDate = item.dateIso;
+            document.getElementById('override-modal-subtitle').textContent = `Пара ${item.pair_number} • ${formatDateFriendly(item.dateIso)}`;
+            document.getElementById('ov-room-input').value = item.room || '';
+            document.getElementById('ov-subject-input').value = item.subject || '';
+            document.getElementById('ov-teacher-input').value = item.teacher || '';
+            document.getElementById('ov-replacement-check').checked = !!item.is_replacement;
+            document.getElementById('ov-cancelled-check').checked = !!item.is_cancelled;
+            document.getElementById('override-modal').classList.remove('hidden');
+        }
+
+        async function saveOverride() {
+            const room = document.getElementById('ov-room-input').value.trim();
+            const subject = document.getElementById('ov-subject-input').value.trim();
+            const teacher = document.getElementById('ov-teacher-input').value.trim();
+            const is_replacement = document.getElementById('ov-replacement-check').checked;
+            const is_cancelled = document.getElementById('ov-cancelled-check').checked;
+
+            try {
+                const res = await fetch('/api/schedule/override', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        schedule_id: editScheduleId,
+                        date: editScheduleDate,
+                        room,
+                        subject,
+                        teacher,
+                        is_replacement,
+                        is_cancelled,
+                        userRole: user.role
+                    })
+                });
+                if (res.ok) {
+                    closeModal('override-modal');
+                    loadSchedule();
+                } else {
+                    alert('Ошибка сохранения изменений');
+                }
             } catch (err) { alert('Ошибка сервера'); }
         }
 
-        async function openAttendanceModal(scheduleId, subjectName, subgroup, dateStr) {
-            currentScheduleId = scheduleId;
-            currentPairSubgroup = subgroup ? subgroup.trim() : '';
-            currentAttendanceDate = dateStr;
+        // --- Модалка Посещаемости ---
+        async function openAttendanceModal(itemKey) {
+            const item = window.scheduleItemsMap[itemKey];
+            if (!item) return;
+
+            currentScheduleId = item.id;
+            currentPairSubgroup = item.subgroup ? item.subgroup.trim() : '';
+            currentAttendanceDate = item.dateIso;
             
             let subTitle = currentPairSubgroup ? ` (Подгруппа ${currentPairSubgroup})` : ' (Общая пара)';
-            document.getElementById('modal-title').textContent = `${subjectName}${subTitle} — ${formatDateFriendly(dateStr)}`;
+            document.getElementById('modal-title').textContent = `${item.subject}${subTitle} — ${formatDateFriendly(item.dateIso)}`;
             
             try {
                 const [studentsRes, attRes] = await Promise.all([
                     fetch('/api/students'),
-                    fetch(`/api/attendance?date=${dateStr}&schedule_id=${scheduleId}`)
+                    fetch(`/api/attendance?date=${item.dateIso}&schedule_id=${item.id}`)
                 ]);
                 let students = await studentsRes.json();
                 const attendance = await attRes.json();
@@ -610,10 +1017,10 @@
                                 <div class="flex items-center gap-2 w-full">
                                     <select class="status-select flex-1 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
                                         <option value="present" ${record.status === 'present' ? 'selected' : ''}>Присутствует</option>
-                                        <option value="absent_invalid" ${record.status === 'absent_invalid' ? 'selected' : ''}>Н (неув)</option>
-                                        <option value="absent_valid" ${record.status === 'absent_valid' ? 'selected' : ''}>Н (ув)</option>
+                                        <option value="absent_invalid" ${record.status === 'absent_invalid' ? 'selected' : ''}>Н — 2 ч. (неув)</option>
+                                        <option value="absent_valid" ${record.status === 'absent_valid' ? 'selected' : ''}>Н — 2 ч. (ув)</option>
                                     </select>
-                                    <input type="text" placeholder="Комментарий" value="${record.comment || ''}" class="comment-input w-28 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
+                                    <input type="text" placeholder="Комментарий" value="${record.comment || ''}" class="comment-input w-28 sm:w-40 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
                                 </div>
                             </div>
                         `;
@@ -642,7 +1049,7 @@
                     body: JSON.stringify({ date: currentAttendanceDate, schedule_id: currentScheduleId, records, userRole: user.role })
                 });
                 if (res.ok) { closeModal('attendance-modal'); alert('Сохранено!'); }
-                else { alert('Ошибка'); }
+                else { alert('Ошибка сохранения'); }
             } catch (err) { alert('Ошибка сервера'); }
         }
 
@@ -650,47 +1057,171 @@
             document.getElementById(modalId).classList.add('hidden');
         }
 
+        // --- Статистика (Неделя / Месяц / Всё время / От-До + 1 н = 2 часа + Экспорт) ---
+        function setStatsPeriod(period) {
+            currentStatsPeriod = period;
+            ['week', 'month', 'all', 'custom'].forEach(p => {
+                const btn = document.getElementById(`btn-stat-${p}`);
+                if (btn) {
+                    btn.className = p === period
+                        ? 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white'
+                        : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800';
+                }
+            });
+
+            const customWrap = document.getElementById('stats-custom-dates');
+            if (period === 'custom') {
+                customWrap.classList.remove('hidden');
+                const fromEl = document.getElementById('stats-date-from');
+                const toEl = document.getElementById('stats-date-to');
+                if (!fromEl.value || !toEl.value) {
+                    const monthRange = getCurrentMonthRange();
+                    fromEl.value = monthRange.from;
+                    toEl.value = monthRange.to;
+                }
+            } else {
+                customWrap.classList.add('hidden');
+            }
+
+            loadStats();
+        }
+
+        function getActiveStatsRange() {
+            if (currentStatsPeriod === 'week') {
+                const r = getCurrentWeekRange();
+                return { from: r.from, to: r.to, label: `Текущая неделя (${formatDateFriendly(r.from)} – ${formatDateFriendly(r.to)})` };
+            }
+            if (currentStatsPeriod === 'month') {
+                const r = getCurrentMonthRange();
+                return { from: r.from, to: r.to, label: `Текущий месяц (${formatDateFriendly(r.from)} – ${formatDateFriendly(r.to)})` };
+            }
+            if (currentStatsPeriod === 'custom') {
+                const from = document.getElementById('stats-date-from').value;
+                const to = document.getElementById('stats-date-to').value;
+                return { from, to, label: `Период (${formatDateFriendly(from)} – ${formatDateFriendly(to)})` };
+            }
+            return { from: '', to: '', label: 'За всё время обучения' };
+        }
+
+        function filterByDateRangeClientSide(records, from, to) {
+            if (!from && !to) return records;
+            return records.filter(r => {
+                const d = (r.date || '').split('T')[0];
+                if (from && d < from) return false;
+                if (to && d > to) return false;
+                return true;
+            });
+        }
+
         async function loadStats() {
             const title = document.getElementById('stats-title');
+            const periodLabel = document.getElementById('stats-period-label');
             const container = document.getElementById('stats-container');
+            const summaryContainer = document.getElementById('stats-summary-cards');
+            const exportBtn = document.getElementById('btn-export-csv');
 
-            if (user.role === 'admin' || user.role === 'kurator') {
-                title.textContent = 'Статистика группы (нажмите на студента)';
+            const range = getActiveStatsRange();
+            periodLabel.textContent = `${range.label} • 1 пропуск (н) = 2 часа`;
+
+            const queryParams = new URLSearchParams();
+            if (range.from) queryParams.set('from', range.from);
+            if (range.to) queryParams.set('to', range.to);
+
+            if (canViewGroupStats) {
+                title.textContent = 'Статистика пропусков группы (нажмите на студента для деталей)';
+                exportBtn.classList.remove('hidden');
                 try {
-                    const res = await fetch('/api/stats');
+                    const res = await fetch(`/api/stats?${queryParams.toString()}`);
                     const stats = await res.json();
+                    lastLoadedStats = stats;
+
+                    let totalInvalidPairs = 0;
+                    let totalValidPairs = 0;
+                    stats.forEach(s => {
+                        totalInvalidPairs += Number(s.invalid_absences) || 0;
+                        totalValidPairs += Number(s.valid_absences) || 0;
+                    });
+                    const totalAllPairs = totalInvalidPairs + totalValidPairs;
+
+                    summaryContainer.innerHTML = `
+                        <div class="p-3 sm:p-4 bg-slate-950 border border-slate-800 rounded-2xl">
+                            <p class="text-[11px] text-slate-400 uppercase font-semibold">Всего по группе</p>
+                            <p class="text-sm sm:text-lg font-bold text-white mt-1">${totalAllPairs * 2} ч. <span class="text-xs font-normal text-slate-400">(${totalAllPairs} н.)</span></p>
+                        </div>
+                        <div class="p-3 sm:p-4 bg-slate-950 border border-rose-900/30 rounded-2xl">
+                            <p class="text-[11px] text-rose-400 uppercase font-semibold">Неуважительные</p>
+                            <p class="text-sm sm:text-lg font-bold text-rose-400 mt-1">${totalInvalidPairs * 2} ч. <span class="text-xs font-normal text-rose-400/70">(${totalInvalidPairs} н.)</span></p>
+                        </div>
+                        <div class="p-3 sm:p-4 bg-slate-950 border border-amber-900/30 rounded-2xl">
+                            <p class="text-[11px] text-amber-400 uppercase font-semibold">Уважительные</p>
+                            <p class="text-sm sm:text-lg font-bold text-amber-400 mt-1">${totalValidPairs * 2} ч. <span class="text-xs font-normal text-amber-400/70">(${totalValidPairs} н.)</span></p>
+                        </div>
+                    `;
+
                     container.innerHTML = `
                         <table class="w-full text-left border-collapse text-xs whitespace-nowrap sm:whitespace-normal">
                             <thead>
                                 <tr class="border-b border-slate-800 text-slate-500 uppercase">
                                     <th class="py-3 px-3">Студент</th>
                                     <th class="py-3 px-3 text-center">Подгр.</th>
-                                    <th class="py-3 px-3 text-center">Н (неув.)</th>
-                                    <th class="py-3 px-3 text-center">Н (ув.)</th>
-                                    <th class="py-3 px-3 text-center">Всего</th>
+                                    <th class="py-3 px-3 text-center">Неуваж.</th>
+                                    <th class="py-3 px-3 text-center">Уваж.</th>
+                                    <th class="py-3 px-3 text-center">Всего часов</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-800/50">
-                                ${stats.map(s => `
-                                    <tr onclick="openStudentAbsences(${s.student_id}, '${s.name.replace(/'/g, "\\'")}')" class="hover:bg-slate-800/40 cursor-pointer transition">
-                                        <td class="py-3.5 px-3 font-medium text-indigo-400 underline">${s.name}</td>
-                                        <td class="py-3.5 px-3 text-center text-slate-400">${s.subgroup || 1}</td>
-                                        <td class="py-3.5 px-3 text-center text-rose-400 font-semibold">${s.invalid_absences || 0}</td>
-                                        <td class="py-3.5 px-3 text-center text-amber-400 font-semibold">${s.valid_absences || 0}</td>
-                                        <td class="py-3.5 px-3 text-center font-bold text-white">${s.total_absences || 0}</td>
-                                    </tr>
-                                `).join('')}
+                                ${stats.map(s => {
+                                    const inv = Number(s.invalid_absences) || 0;
+                                    const val = Number(s.valid_absences) || 0;
+                                    const tot = Number(s.total_absences) || (inv + val);
+                                    return `
+                                        <tr onclick="openStudentAbsences(${s.student_id}, '${s.name.replace(/'/g, "\\'")}')" class="hover:bg-slate-800/40 cursor-pointer transition">
+                                            <td class="py-3.5 px-3 font-medium text-indigo-400 underline">${s.name}</td>
+                                            <td class="py-3.5 px-3 text-center text-slate-400">${s.subgroup || 1}</td>
+                                            <td class="py-3.5 px-3 text-center text-rose-400 font-semibold">${inv * 2} ч. <span class="text-slate-500 font-normal">(${inv} н.)</span></td>
+                                            <td class="py-3.5 px-3 text-center text-amber-400 font-semibold">${val * 2} ч. <span class="text-slate-500 font-normal">(${val} н.)</span></td>
+                                            <td class="py-3.5 px-3 text-center font-bold text-white">${tot * 2} ч. <span class="text-slate-400 font-normal">(${tot} н.)</span></td>
+                                        </tr>
+                                    `;
+                                }).join('')}
                             </tbody>
                         </table>
                     `;
-                } catch (err) { container.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки</p>'; }
+                } catch (err) { container.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки статистики</p>'; }
             } else {
                 title.textContent = 'Моя история пропусков';
+                exportBtn.classList.add('hidden');
                 try {
-                    const res = await fetch(`/api/student-absences?student_id=${user.id}`);
-                    const absences = await res.json();
+                    queryParams.set('student_id', user.id);
+                    const res = await fetch(`/api/student-absences?${queryParams.toString()}`);
+                    let absences = await res.json();
+                    absences = filterByDateRangeClientSide(absences, range.from, range.to);
+
+                    let invCount = 0;
+                    let valCount = 0;
+                    absences.forEach(a => {
+                        if (a.status === 'absent_invalid') invCount++;
+                        else if (a.status === 'absent_valid') valCount++;
+                    });
+                    const totCount = invCount + valCount;
+
+                    summaryContainer.innerHTML = `
+                        <div class="p-3 sm:p-4 bg-slate-950 border border-slate-800 rounded-2xl">
+                            <p class="text-[11px] text-slate-400 uppercase font-semibold">Мои пропуски</p>
+                            <p class="text-sm sm:text-lg font-bold text-white mt-1">${totCount * 2} ч. <span class="text-xs font-normal text-slate-400">(${totCount} н.)</span></p>
+                        </div>
+                        <div class="p-3 sm:p-4 bg-slate-950 border border-rose-900/30 rounded-2xl">
+                            <p class="text-[11px] text-rose-400 uppercase font-semibold">Неуважительные</p>
+                            <p class="text-sm sm:text-lg font-bold text-rose-400 mt-1">${invCount * 2} ч. <span class="text-xs font-normal text-rose-400/70">(${invCount} н.)</span></p>
+                        </div>
+                        <div class="p-3 sm:p-4 bg-slate-950 border border-amber-900/30 rounded-2xl">
+                            <p class="text-[11px] text-amber-400 uppercase font-semibold">Уважительные</p>
+                            <p class="text-sm sm:text-lg font-bold text-amber-400 mt-1">${valCount * 2} ч. <span class="text-xs font-normal text-amber-400/70">(${valCount} н.)</span></p>
+                        </div>
+                    `;
+
                     if (absences.length === 0) {
-                        container.innerHTML = '<p class="text-slate-400 text-xs sm:text-sm">У вас нет отмеченных пропусков.</p>';
+                        container.innerHTML = '<p class="text-slate-400 text-xs sm:text-sm py-2">За выбранный период пропусков нет.</p>';
                         return;
                     }
                     container.innerHTML = `
@@ -701,7 +1232,7 @@
                                     <th class="py-3 px-3">День</th>
                                     <th class="py-3 px-3">Пара</th>
                                     <th class="py-3 px-3">Предмет</th>
-                                    <th class="py-3 px-3">Статус</th>
+                                    <th class="py-3 px-3">Часы / Статус</th>
                                     <th class="py-3 px-3">Комментарий</th>
                                 </tr>
                             </thead>
@@ -713,7 +1244,7 @@
                                         <td class="py-3.5 px-3 text-slate-400">Пара ${a.pair_number}</td>
                                         <td class="py-3.5 px-3 text-white">${a.subject}</td>
                                         <td class="py-3.5 px-3 font-semibold ${a.status === 'absent_invalid' ? 'text-rose-400' : 'text-amber-400'}">
-                                            ${a.status === 'absent_invalid' ? 'Н (неув.)' : 'Н (ув.)'}
+                                            2 ч. — ${a.status === 'absent_invalid' ? 'Н (неув.)' : 'Н (ув.)'}
                                         </td>
                                         <td class="py-3.5 px-3 text-slate-400">${a.comment || '—'}</td>
                                     </tr>
@@ -726,21 +1257,32 @@
         }
 
         async function openStudentAbsences(studentId, studentName) {
-            document.getElementById('student-modal-title').textContent = `Пропуска: ${studentName}`;
+            const range = getActiveStatsRange();
+            document.getElementById('student-modal-title').textContent = `Пропуски: ${studentName}`;
+            document.getElementById('student-modal-subtitle').textContent = range.label;
             const container = document.getElementById('student-absences-container');
             container.innerHTML = '<p class="text-slate-400 text-xs">Загрузка...</p>';
             document.getElementById('student-detail-modal').classList.remove('hidden');
 
             try {
-                const res = await fetch(`/api/student-absences?student_id=${studentId}`);
-                const absences = await res.json();
+                const queryParams = new URLSearchParams({ student_id: studentId });
+                if (range.from) queryParams.set('from', range.from);
+                if (range.to) queryParams.set('to', range.to);
+
+                const res = await fetch(`/api/student-absences?${queryParams.toString()}`);
+                let absences = await res.json();
+                absences = filterByDateRangeClientSide(absences, range.from, range.to);
 
                 if (absences.length === 0) {
-                    container.innerHTML = '<p class="text-slate-400 text-xs">У этого студента нет пропусков.</p>';
+                    container.innerHTML = '<p class="text-slate-400 text-xs">За выбранный период у этого студента нет пропусков.</p>';
                     return;
                 }
 
+                const totalHours = absences.length * 2;
                 container.innerHTML = `
+                    <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 mb-2">
+                        Итого за период: <b class="text-white">${totalHours} ч. (${absences.length} н.)</b>
+                    </div>
                     <table class="w-full text-left border-collapse text-xs whitespace-nowrap sm:whitespace-normal">
                         <thead>
                             <tr class="border-b border-slate-800 text-slate-500 uppercase">
@@ -748,7 +1290,7 @@
                                 <th class="py-2.5 px-2">День</th>
                                 <th class="py-2.5 px-2">Пара</th>
                                 <th class="py-2.5 px-2">Предмет</th>
-                                <th class="py-2.5 px-2">Статус</th>
+                                <th class="py-2.5 px-2">Часы / Статус</th>
                                 <th class="py-2.5 px-2">Комментарий</th>
                             </tr>
                         </thead>
@@ -760,7 +1302,7 @@
                                     <td class="py-3 px-2 text-slate-400">${a.pair_number}</td>
                                     <td class="py-3 px-2 text-white">${a.subject}</td>
                                     <td class="py-3 px-2 font-semibold ${a.status === 'absent_invalid' ? 'text-rose-400' : 'text-amber-400'}">
-                                        ${a.status === 'absent_invalid' ? 'Н (неув.)' : 'Н (ув.)'}
+                                        2 ч. (${a.status === 'absent_invalid' ? 'неув.' : 'ув.'})
                                     </td>
                                     <td class="py-3 px-2 text-slate-400">${a.comment || '—'}</td>
                                 </tr>
@@ -771,6 +1313,43 @@
             } catch (err) {
                 container.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки</p>';
             }
+        }
+
+        function exportStatsCSV() {
+            if (!lastLoadedStats || lastLoadedStats.length === 0) {
+                alert('Нет данных для выгрузки');
+                return;
+            }
+            const range = getActiveStatsRange();
+            const headers = ['№', 'ФИО студента', 'Подгруппа', 'Неуважительные (часы)', 'Неуважительные (н)', 'Уважительные (часы)', 'Уважительные (н)', 'Всего часов', 'Всего (н)', 'Период'];
+            const rows = lastLoadedStats.map((s, idx) => {
+                const inv = Number(s.invalid_absences) || 0;
+                const val = Number(s.valid_absences) || 0;
+                const tot = Number(s.total_absences) || (inv + val);
+                return [
+                    idx + 1,
+                    `"${(s.name || '').replace(/"/g, '""')}"`,
+                    s.subgroup || 1,
+                    inv * 2,
+                    inv,
+                    val * 2,
+                    val,
+                    tot * 2,
+                    tot,
+                    `"${range.label}"`
+                ].join(';');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Посещаемость_ИСП-О-25_${getLocalISO(new Date())}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
