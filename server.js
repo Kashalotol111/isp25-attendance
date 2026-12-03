@@ -5,7 +5,6 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-// Увеличенный лимит для загрузки документов и фото в ДЗ
 app.use(express.json({ limit: '12mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -14,12 +13,10 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false }
 });
 
-// Проверка прав старосты (admin) и зам. старосты (zam)
 function canManage(role) {
     return role === 'admin' || role === 'zam';
 }
 
-// Автоматическое создание недостающих таблиц и колонок при запуске
 async function initDatabase() {
     try {
         await pool.query(`ALTER TABLE schedule ADD COLUMN IF NOT EXISTS room VARCHAR(50);`);
@@ -65,7 +62,7 @@ app.post('/api/login', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Список студентов (включая зама для отметки посещаемости)
+// Список студентов
 app.get('/api/students', async (req, res) => {
     try {
         const result = await pool.query(`
@@ -78,7 +75,7 @@ app.get('/api/students', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Расписание с учётом ДЗ, замен, отмен и аудиторий на конкретную дату
+// Расписание с учётом ДЗ, замен, отмен и аудиторий
 app.get('/api/schedule', async (req, res) => {
     const { week, date, day, user_id, role } = req.query;
     try {
@@ -92,15 +89,15 @@ app.get('/api/schedule', async (req, res) => {
                    o.is_replacement,
                    o.is_cancelled
             FROM schedule s
-            LEFT JOIN homeworks h ON s.id = h.schedule_id AND h.date = $1
-            LEFT JOIN schedule_overrides o ON s.id = o.schedule_id AND o.date = $1
+            LEFT JOIN homeworks h ON s.id = h.schedule_id AND h.date::text = $1::text
+            LEFT JOIN schedule_overrides o ON s.id = o.schedule_id AND o.date::text = $1::text
             WHERE 1=1
         `;
-        let params = [date || null];
+        let params = [date || ''];
 
         if (week && week !== 'all') {
             params.push(week);
-            query += ` AND s.week_type = $${params.length}`;
+            query += ` AND (s.week_type = $${params.length} OR LOWER(COALESCE(s.week_type, '')) IN ('all', 'both', 'общая', 'все'))`;
         }
         if (day && day !== 'all') {
             params.push(day);
@@ -124,7 +121,6 @@ app.get('/api/schedule', async (req, res) => {
             homework_file: row.date_file !== null ? row.date_file : row.homework_file
         }));
 
-        // Фильтрация подгрупп для обычных студентов
         if (role === 'student' && user_id) {
             const userRes = await pool.query(`SELECT subgroup FROM users WHERE id = $1`, [user_id]);
             if (userRes.rows.length > 0) {
@@ -139,10 +135,13 @@ app.get('/api/schedule', async (req, res) => {
         }
 
         res.json(rows);
-    } catch (err) { res.status(500).json({ error: err.message }); }
+    } catch (err) {
+        console.error('Ошибка /api/schedule:', err);
+        res.status(500).json({ error: err.message });
+    }
 });
 
-// Сохранение ДЗ на конкретную дату (Староста и Зам)
+// Сохранение ДЗ на конкретную дату
 app.post('/api/schedule/update', async (req, res) => {
     const { schedule_id, date, homework, homework_file, userRole } = req.body;
     if (!canManage(userRole)) return res.status(403).json({ error: 'Нет прав!' });
@@ -159,7 +158,7 @@ app.post('/api/schedule/update', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Сохранение замен, отмен и аудиторий на конкретную дату (Староста и Зам)
+// Сохранение замен, отмен и аудиторий на конкретную дату
 app.post('/api/schedule/override', async (req, res) => {
     const { schedule_id, date, subject, teacher, room, is_replacement, is_cancelled, userRole } = req.body;
     if (!canManage(userRole)) return res.status(403).json({ error: 'Нет прав!' });
@@ -181,7 +180,7 @@ app.post('/api/schedule/override', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Загрузка файлов для ДЗ (Староста и Зам)
+// Загрузка файлов для ДЗ
 app.post('/api/upload', async (req, res) => {
     const { filename, mime_type, data_base64, userRole } = req.body;
     if (!canManage(userRole)) return res.status(403).json({ error: 'Нет прав!' });
@@ -220,7 +219,7 @@ app.get('/api/attendance', async (req, res) => {
         let params = [];
         if (date) {
             params.push(date);
-            query += ` AND date = $${params.length}`;
+            query += ` AND date::text = $${params.length}::text`;
         }
         if (schedule_id) {
             params.push(schedule_id);
@@ -231,13 +230,13 @@ app.get('/api/attendance', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Сохранение посещаемости (Староста и Зам)
+// Сохранение посещаемости
 app.post('/api/attendance', async (req, res) => {
     const { date, schedule_id, records, userRole } = req.body;
     if (!canManage(userRole)) return res.status(403).json({ error: 'Нет прав!' });
 
     try {
-        await pool.query(`DELETE FROM attendance WHERE date = $1 AND schedule_id = $2`, [date, schedule_id]);
+        await pool.query(`DELETE FROM attendance WHERE date::text = $1::text AND schedule_id = $2`, [date, schedule_id]);
         for (const r of records) {
             if (r.status !== 'present') {
                 await pool.query(
@@ -250,7 +249,7 @@ app.post('/api/attendance', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Статистика группы с фильтрацией по периоду (неделя, месяц, От – До)
+// Статистика группы
 app.get('/api/stats', async (req, res) => {
     const { from, to } = req.query;
     try {
@@ -259,11 +258,11 @@ app.get('/api/stats', async (req, res) => {
 
         if (from) {
             params.push(from);
-            joinConditions.push(`a.date >= $${params.length}`);
+            joinConditions.push(`a.date::text >= $${params.length}::text`);
         }
         if (to) {
             params.push(to);
-            joinConditions.push(`a.date <= $${params.length}`);
+            joinConditions.push(`a.date::text <= $${params.length}::text`);
         }
 
         const query = `
@@ -282,12 +281,12 @@ app.get('/api/stats', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Пропуски конкретного студента (с фильтрацией по датам и актуальным названием предмета при замене)
+// Пропуски конкретного студента
 app.get('/api/student-absences', async (req, res) => {
     const { student_id, from, to } = req.query;
     try {
         let query = `
-            SELECT a.date,
+            SELECT a.date::text as date,
                    s.day_of_week,
                    s.pair_number,
                    COALESCE(NULLIF(o.subject, ''), s.subject) as subject,
@@ -295,18 +294,18 @@ app.get('/api/student-absences', async (req, res) => {
                    a.comment
             FROM attendance a
             JOIN schedule s ON a.schedule_id = s.id
-            LEFT JOIN schedule_overrides o ON s.id = o.schedule_id AND a.date = o.date
+            LEFT JOIN schedule_overrides o ON s.id = o.schedule_id AND a.date::text = o.date::text
             WHERE a.student_id = $1
         `;
         let params = [student_id];
 
         if (from) {
             params.push(from);
-            query += ` AND a.date >= $${params.length}`;
+            query += ` AND a.date::text >= $${params.length}::text`;
         }
         if (to) {
             params.push(to);
-            query += ` AND a.date <= $${params.length}`;
+            query += ` AND a.date::text <= $${params.length}::text`;
         }
 
         query += ` ORDER BY a.date DESC, s.pair_number ASC`;
@@ -321,7 +320,7 @@ app.get('/api/homework-status', async (req, res) => {
     const { student_id, date, schedule_id } = req.query;
     try {
         const result = await pool.query(
-            `SELECT is_completed FROM student_homework_status WHERE student_id = $1 AND date = $2 AND schedule_id = $3`,
+            `SELECT is_completed FROM student_homework_status WHERE student_id = $1 AND date::text = $2::text AND schedule_id = $3`,
             [student_id, date, schedule_id]
         );
         res.json(result.rows[0] || { is_completed: false });
