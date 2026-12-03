@@ -10,7 +10,7 @@
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white overflow-x-hidden">
 
     <!-- Авторизация -->
     <div id="login-view" class="flex items-center justify-center min-h-screen px-4">
@@ -39,20 +39,20 @@
 
     <!-- Главный интерфейс -->
     <div id="app-view" class="hidden min-h-screen flex flex-col">
-        <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3.5 sticky top-0 z-40 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm">
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 bg-indigo-600 rounded-xl flex items-center justify-center font-bold text-white text-xs sm:text-sm">25</div>
-                    <div>
-                        <h1 class="text-sm sm:text-base font-bold text-white">ИСП-О-25</h1>
-                        <p id="user-info" class="text-[11px] sm:text-xs text-slate-400 font-medium truncate max-w-[220px] sm:max-w-none"></p>
+        <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3 sticky top-0 z-40 shadow-sm">
+            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 bg-indigo-600 rounded-xl flex items-center justify-center font-bold text-white text-xs sm:text-sm shrink-0">25</div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-bold text-white leading-tight">ИСП-О-25</h1>
+                        <p id="user-info" class="text-[11px] sm:text-xs text-slate-400 font-medium truncate"></p>
                     </div>
                 </div>
-            </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                <button id="nav-btn-1" onclick="switchTab('schedule')" class="flex-1 sm:flex-none px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition">Расписание</button>
-                <button id="nav-btn-2" onclick="switchTab('stats')" class="flex-1 sm:flex-none px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition">Статистика</button>
-                <button onclick="logout()" class="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl text-xs font-semibold transition border border-rose-500/20">Выйти</button>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="nav-btn-1" onclick="switchTab('schedule')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition">Расписание</button>
+                    <button id="nav-btn-2" onclick="switchTab('stats')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition">Статистика</button>
+                    <button onclick="logout()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl text-xs font-semibold transition border border-rose-500/20">Выйти</button>
+                </div>
             </div>
         </header>
 
@@ -62,7 +62,6 @@
                 <!-- Панель управления -->
                 <div class="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg">
                     
-                    <!-- Переключатель режима даты (Одна дата / Период От-До) и выбор недели -->
                     <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="flex items-center bg-slate-950 p-1 border border-slate-800 rounded-xl">
@@ -70,12 +69,10 @@
                                 <button onclick="setDateMode('range')" id="btn-datemode-range" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">Период (От – До)</button>
                             </div>
 
-                            <!-- Поле одной даты -->
                             <div id="single-date-wrapper" class="flex items-center gap-2">
                                 <input type="date" id="attendance-date" class="bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:border-indigo-500">
                             </div>
 
-                            <!-- Поля диапазона дат -->
                             <div id="range-date-wrapper" class="hidden flex flex-wrap items-center gap-2">
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs text-slate-400">От:</span>
@@ -88,7 +85,6 @@
                             </div>
                         </div>
                         
-                        <!-- Выбор недели (скрывается в режиме диапазона дат) -->
                         <div id="week-selector-wrapper" class="flex items-center gap-1 bg-slate-950 p-1.5 border border-slate-800 rounded-2xl justify-between sm:justify-start">
                             <button onclick="setWeekFilter('odd')" id="btn-week-odd" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Нечетная</button>
                             <button onclick="setWeekFilter('even')" id="btn-week-even" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Четная</button>
@@ -97,9 +93,7 @@
                         </div>
                     </div>
 
-                    <!-- Выбор дня недели и подгруппы -->
                     <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row gap-3 justify-between items-center">
-                        <!-- Дни недели -->
                         <div id="day-selector-wrapper" class="flex flex-wrap gap-1.5 justify-center sm:justify-start">
                             <button onclick="setDayFilter('all')" id="btn-day-all" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Все дни</button>
                             <button onclick="setDayFilter('Понедельник')" id="btn-day-Понедельник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пн</button>
@@ -110,7 +104,6 @@
                             <button onclick="setDayFilter('Суббота')" id="btn-day-Суббота" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Сб</button>
                         </div>
 
-                        <!-- Фильтр подгрупп -->
                         <div class="flex items-center gap-1 bg-slate-950 p-1 border border-slate-800 rounded-xl shrink-0">
                             <button onclick="setSubgroupFilter('all')" id="btn-sub-all" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">Все подгр.</button>
                             <button onclick="setSubgroupFilter('1')" id="btn-sub-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">1 подгр.</button>
@@ -135,7 +128,6 @@
                         </button>
                     </div>
 
-                    <!-- Панель фильтров периода для статистики -->
                     <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80">
                         <div class="flex flex-wrap gap-1.5">
                             <button onclick="setStatsPeriod('week')" id="btn-stat-week" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white">Текущая неделя</button>
@@ -156,10 +148,7 @@
                         </div>
                     </div>
 
-                    <!-- Сводные карточки часов -->
                     <div id="stats-summary-cards" class="grid grid-cols-3 gap-2.5 sm:gap-4"></div>
-
-                    <!-- Таблица -->
                     <div id="stats-container" class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0"></div>
                 </div>
             </div>
@@ -233,7 +222,7 @@
         </div>
     </div>
 
-    <!-- Модалка: Замена и аудитория (для Старосты и Зама) -->
+    <!-- Модалка: Замена и аудитория -->
     <div id="override-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center pb-2.5 border-b border-slate-800">
@@ -296,8 +285,8 @@
         let currentWeekFilter = 'odd';
         let currentDayFilter = 'all';
         let currentSubgroupFilter = 'all';
-        let currentDateMode = 'single'; // 'single' | 'range'
-        let currentStatsPeriod = 'week'; // 'week' | 'month' | 'all' | 'custom'
+        let currentDateMode = 'single';
+        let currentStatsPeriod = 'week';
 
         let editScheduleId = null;
         let editScheduleDate = null;
@@ -311,7 +300,6 @@
         const daysMap = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         const dayNamesList = ['all', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-        // Актуальное расписание звонков
         const pairTimes = {
             1: '08:45 – 10:15',
             2: '10:25 – 11:55',
@@ -337,12 +325,6 @@
             const clean = isoStr.split('T')[0];
             const [y, m, d] = clean.split('-');
             return `${d}.${m}.${y.slice(-2)}`;
-        }
-
-        function formatHoursAndPairs(pairsCount) {
-            const count = Number(pairsCount) || 0;
-            const hours = count * 2;
-            return `${hours} ч. (${count} н.)`;
         }
 
         function getAcademicWeekType(dateStr) {
@@ -400,12 +382,16 @@
         if (user) {
             document.getElementById('login-view').classList.add('hidden');
             document.getElementById('app-view').classList.remove('hidden');
-            document.getElementById('user-info').textContent = `${user.full_name} (${getRoleLabel(user.role)})`;
+
+            const roleLabel = getRoleLabel(user.role);
+            const cleanName = (user.full_name || '').trim();
+            document.getElementById('user-info').textContent = cleanName.toLowerCase().includes(roleLabel.toLowerCase())
+                ? cleanName
+                : `${cleanName} (${roleLabel})`;
             
             const todayStr = getLocalISO(new Date());
             document.getElementById('attendance-date').value = todayStr;
 
-            // Инициализация диапазона дат по умолчанию (текущая неделя Пн - Сб)
             const weekDates = getWeekDates(todayStr);
             document.getElementById('schedule-date-from').value = weekDates['Понедельник'];
             document.getElementById('schedule-date-to').value = weekDates['Суббота'];
@@ -420,7 +406,6 @@
             loadSchedule();
         }
 
-        // --- Управление режимами дат и фильтрами расписания ---
         function setDateMode(mode) {
             currentDateMode = mode;
             const btnSingle = document.getElementById('btn-datemode-single');
@@ -546,7 +531,6 @@
             loadSchedule();
         });
 
-        // --- Авторизация и вкладки ---
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const login = document.getElementById('login').value.trim();
@@ -577,28 +561,36 @@
             const v2 = document.getElementById('view-stats');
 
             if (tab === 'schedule') {
-                btn1.className = 'flex-1 sm:flex-none px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition';
-                btn2.className = 'flex-1 sm:flex-none px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
+                btn1.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition';
+                btn2.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
                 v1.classList.remove('hidden');
                 v2.classList.add('hidden');
                 loadSchedule();
             } else {
-                btn2.className = 'flex-1 sm:flex-none px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition';
-                btn1.className = 'flex-1 sm:flex-none px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
+                btn2.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition';
+                btn1.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
                 v2.classList.remove('hidden');
                 v1.classList.add('hidden');
                 setStatsPeriod(currentStatsPeriod);
             }
         }
 
-        // --- Загрузка расписания (поддерживает и Одну дату, и Диапазон От-До) ---
+        async function fetchScheduleSafe(url) {
+            const res = await fetch(url);
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || `Ошибка сервера (${res.status})`);
+            }
+            return Array.isArray(data) ? data : [];
+        }
+
         async function loadSchedule() {
             const container = document.getElementById('schedule-container');
             container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-xs">Загрузка расписания...</div>`;
             window.scheduleItemsMap = {};
 
             try {
-                let dayBlocks = []; // массив { dateIso, dayName, items }
+                let dayBlocks = [];
 
                 if (currentDateMode === 'range') {
                     const fromVal = document.getElementById('schedule-date-from').value;
@@ -629,8 +621,7 @@
                     }
 
                     const responses = await Promise.all(datesList.map(async dInfo => {
-                        const res = await fetch(`/api/schedule?week=${dInfo.weekType}&date=${dInfo.iso}&day=${dInfo.dName}&user_id=${user.id}&role=${user.role}`);
-                        const items = await res.json();
+                        const items = await fetchScheduleSafe(`/api/schedule?week=${dInfo.weekType}&date=${dInfo.iso}&day=${encodeURIComponent(dInfo.dName)}&user_id=${user.id}&role=${user.role}`);
                         return { dateIso: dInfo.iso, dayName: dInfo.dName, items };
                     }));
 
@@ -649,37 +640,54 @@
                         const daysToFetch = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
                         const responses = await Promise.all(daysToFetch.map(async day => {
                             const dIso = weekDates[day];
-                            const res = await fetch(`/api/schedule?week=${queryWeek}&date=${dIso}&day=${day}&user_id=${user.id}&role=${user.role}`);
-                            const items = await res.json();
+                            const items = await fetchScheduleSafe(`/api/schedule?week=${queryWeek}&date=${dIso}&day=${encodeURIComponent(day)}&user_id=${user.id}&role=${user.role}`);
                             return { dateIso: dIso, dayName: day, items };
                         }));
                         dayBlocks = responses.filter(b => b.items && b.items.length > 0);
                     } else {
-                        const res = await fetch(`/api/schedule?week=${queryWeek}&date=${dateInput}&day=${currentDayFilter}&user_id=${user.id}&role=${user.role}`);
-                        const items = await res.json();
+                        const items = await fetchScheduleSafe(`/api/schedule?week=${queryWeek}&date=${dateInput}&day=${encodeURIComponent(currentDayFilter)}&user_id=${user.id}&role=${user.role}`);
                         if (items && items.length > 0) {
                             dayBlocks = [{ dateIso: dateInput, dayName: currentDayFilter, items }];
                         }
                     }
                 }
 
-                // Фильтрация по подгруппам
                 if (currentSubgroupFilter !== 'all') {
                     dayBlocks = dayBlocks.map(block => ({
                         ...block,
                         items: block.items.filter(item => {
                             const sub = String(item.subgroup || '').trim();
-                            return !sub || sub === 'Общая' || sub === currentSubgroupFilter;
+                            return !sub || sub === 'Общая' || sub === 'общая' || sub === currentSubgroupFilter;
                         })
                     })).filter(b => b.items.length > 0);
                 }
 
                 if (dayBlocks.length === 0) {
-                    container.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl sm:rounded-3xl p-8 text-center text-slate-400 text-xs sm:text-sm">Расписание на выбранные параметры не найдено.</div>`;
+                    const altWeek = currentWeekFilter === 'even' ? 'odd' : 'even';
+                    const altWeekLabel = altWeek === 'even' ? 'Четную' : 'Нечетную';
+                    container.innerHTML = `
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-center space-y-4">
+                            <p class="text-slate-300 text-xs sm:text-sm font-medium">На выбранную дату и фильтр пар нет.</p>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                ${currentDateMode === 'single' && currentDayFilter !== 'all' ? `
+                                    <button onclick="setDayFilter('all')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition">
+                                        Показать всю неделю
+                                    </button>
+                                ` : ''}
+                                ${currentDateMode === 'single' && currentWeekFilter !== 'all' ? `
+                                    <button onclick="setWeekFilter('${altWeek}')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition">
+                                        Переключить на ${altWeekLabel} неделю
+                                    </button>
+                                ` : ''}
+                                <button onclick="setDateMode('single'); setWeekFilter('all'); setDayFilter('all');" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition">
+                                    Показать все пары
+                                </button>
+                            </div>
+                        </div>
+                    `;
                     return;
                 }
 
-                // Проверка статусов выполнения ДЗ для студента
                 let completedMap = {};
                 if (user.role === 'student') {
                     const allPairs = dayBlocks.flatMap(b => b.items.map(it => ({ item: it, dateIso: b.dateIso })));
@@ -773,7 +781,7 @@
                 }).join('');
             } catch (err) {
                 console.error(err);
-                container.innerHTML = `<div class="bg-slate-900/60 border border-rose-900/40 rounded-2xl p-6 text-center text-rose-400 text-xs">Ошибка загрузки расписания.</div>`;
+                container.innerHTML = `<div class="bg-slate-900/60 border border-rose-900/40 rounded-2xl p-6 text-center text-rose-400 text-xs">Ошибка загрузки расписания: ${err.message}</div>`;
             }
         }
 
@@ -840,7 +848,6 @@
             } catch (err) { content.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки</p>'; }
         }
 
-        // --- Модалка ДЗ и загрузка файлов ---
         function openHomeworkModal(itemKey) {
             const item = window.scheduleItemsMap[itemKey];
             if (!item) return;
@@ -901,7 +908,7 @@
                         const uploadData = await uploadRes.json();
                         homework_file = uploadData.url;
                     } else {
-                        alert('Не удалось загрузить файл (проверьте обновление server.js).');
+                        alert('Не удалось загрузить файл.');
                         saveBtn.disabled = false;
                         saveBtn.textContent = 'Сохранить';
                         return;
@@ -928,7 +935,6 @@
             }
         }
 
-        // --- Модалка Замены и Аудитории ---
         function openOverrideModal(itemKey) {
             const item = window.scheduleItemsMap[itemKey];
             if (!item) return;
@@ -975,7 +981,6 @@
             } catch (err) { alert('Ошибка сервера'); }
         }
 
-        // --- Модалка Посещаемости ---
         async function openAttendanceModal(itemKey) {
             const item = window.scheduleItemsMap[itemKey];
             if (!item) return;
@@ -995,7 +1000,7 @@
                 let students = await studentsRes.json();
                 const attendance = await attRes.json();
                 
-                if (currentPairSubgroup && currentPairSubgroup !== 'Общая' && currentPairSubgroup !== '') {
+                if (currentPairSubgroup && currentPairSubgroup !== 'Общая' && currentPairSubgroup !== 'общая' && currentPairSubgroup !== '') {
                     students = students.filter(s => String(s.subgroup) === String(currentPairSubgroup));
                 }
 
@@ -1057,7 +1062,6 @@
             document.getElementById(modalId).classList.add('hidden');
         }
 
-        // --- Статистика (Неделя / Месяц / Всё время / От-До + 1 н = 2 часа + Экспорт) ---
         function setStatsPeriod(period) {
             currentStatsPeriod = period;
             ['week', 'month', 'all', 'custom'].forEach(p => {
