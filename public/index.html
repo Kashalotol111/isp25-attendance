@@ -8,6 +8,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; }
+        button { touch-action: manipulation; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white overflow-x-hidden">
@@ -30,7 +31,7 @@
                     <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Пароль</label>
                     <input type="password" id="password" required class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-2xl focus:outline-none focus:border-indigo-500 text-sm text-white">
                 </div>
-                <button type="submit" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 transition rounded-2xl font-semibold text-white shadow-xl shadow-indigo-600/20 text-sm">
+                <button type="submit" id="btn-login" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition rounded-2xl font-semibold text-white shadow-xl shadow-indigo-600/20 text-sm">
                     Войти в систему
                 </button>
             </form>
@@ -49,9 +50,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <button id="nav-btn-1" onclick="switchTab('schedule')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition">Расписание</button>
-                    <button id="nav-btn-2" onclick="switchTab('stats')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition">Статистика</button>
-                    <button onclick="logout()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl text-xs font-semibold transition border border-rose-500/20">Выйти</button>
+                    <button type="button" id="nav-btn-1" onclick="switchTab('schedule')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition active:scale-95">Расписание</button>
+                    <button type="button" id="nav-btn-2" onclick="switchTab('stats')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition active:scale-95">Статистика</button>
+                    <button type="button" onclick="logout()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl text-xs font-semibold transition border border-rose-500/20 active:scale-95">Выйти</button>
                 </div>
             </div>
         </header>
@@ -59,14 +60,13 @@
         <main class="flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full space-y-4 sm:space-y-6">
             <!-- Вкладка Расписание -->
             <div id="view-schedule" class="space-y-4 sm:space-y-6">
-                <!-- Панель управления -->
                 <div class="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg">
                     
                     <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="flex items-center bg-slate-950 p-1 border border-slate-800 rounded-xl">
-                                <button onclick="setDateMode('single')" id="btn-datemode-single" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">Одна дата</button>
-                                <button onclick="setDateMode('range')" id="btn-datemode-range" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">Период (От – До)</button>
+                                <button type="button" onclick="setDateMode('single')" id="btn-datemode-single" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white active:scale-95">Одна дата</button>
+                                <button type="button" onclick="setDateMode('range')" id="btn-datemode-range" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95">Период (От – До)</button>
                             </div>
 
                             <div id="single-date-wrapper" class="flex items-center gap-2">
@@ -86,28 +86,28 @@
                         </div>
                         
                         <div id="week-selector-wrapper" class="flex items-center gap-1 bg-slate-950 p-1.5 border border-slate-800 rounded-2xl justify-between sm:justify-start">
-                            <button onclick="setWeekFilter('odd')" id="btn-week-odd" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Нечетная</button>
-                            <button onclick="setWeekFilter('even')" id="btn-week-even" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Четная</button>
-                            <button onclick="setWeekFilter('current')" id="btn-week-current" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30">Текущая</button>
-                            <button onclick="setWeekFilter('all')" id="btn-week-all" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">Все</button>
+                            <button type="button" onclick="setWeekFilter('odd')" id="btn-week-odd" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95">Нечетная</button>
+                            <button type="button" onclick="setWeekFilter('even')" id="btn-week-even" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95">Четная</button>
+                            <button type="button" onclick="setWeekFilter('current')" id="btn-week-current" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 active:scale-95">Сегодня</button>
+                            <button type="button" onclick="setWeekFilter('all')" id="btn-week-all" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95">Все</button>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row gap-3 justify-between items-center">
                         <div id="day-selector-wrapper" class="flex flex-wrap gap-1.5 justify-center sm:justify-start">
-                            <button onclick="setDayFilter('all')" id="btn-day-all" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Все дни</button>
-                            <button onclick="setDayFilter('Понедельник')" id="btn-day-Понедельник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пн</button>
-                            <button onclick="setDayFilter('Вторник')" id="btn-day-Вторник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Вт</button>
-                            <button onclick="setDayFilter('Среда')" id="btn-day-Среда" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Ср</button>
-                            <button onclick="setDayFilter('Четверг')" id="btn-day-Четверг" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Чт</button>
-                            <button onclick="setDayFilter('Пятница')" id="btn-day-Пятница" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Пт</button>
-                            <button onclick="setDayFilter('Суббота')" id="btn-day-Суббота" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition">Сб</button>
+                            <button type="button" onclick="setDayFilter('all')" id="btn-day-all" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Все дни</button>
+                            <button type="button" onclick="setDayFilter('Понедельник')" id="btn-day-Понедельник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Пн</button>
+                            <button type="button" onclick="setDayFilter('Вторник')" id="btn-day-Вторник" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Вт</button>
+                            <button type="button" onclick="setDayFilter('Среда')" id="btn-day-Среда" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Ср</button>
+                            <button type="button" onclick="setDayFilter('Четверг')" id="btn-day-Четверг" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Чт</button>
+                            <button type="button" onclick="setDayFilter('Пятница')" id="btn-day-Пятница" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Пт</button>
+                            <button type="button" onclick="setDayFilter('Суббота')" id="btn-day-Суббота" class="px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95">Сб</button>
                         </div>
 
                         <div class="flex items-center gap-1 bg-slate-950 p-1 border border-slate-800 rounded-xl shrink-0">
-                            <button onclick="setSubgroupFilter('all')" id="btn-sub-all" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">Все подгр.</button>
-                            <button onclick="setSubgroupFilter('1')" id="btn-sub-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">1 подгр.</button>
-                            <button onclick="setSubgroupFilter('2')" id="btn-sub-2" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">2 подгр.</button>
+                            <button type="button" onclick="setSubgroupFilter('all')" id="btn-sub-all" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white active:scale-95">Все подгр.</button>
+                            <button type="button" onclick="setSubgroupFilter('1')" id="btn-sub-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95">1 подгр.</button>
+                            <button type="button" onclick="setSubgroupFilter('2')" id="btn-sub-2" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95">2 подгр.</button>
                         </div>
                     </div>
                 </div>
@@ -123,17 +123,17 @@
                             <h2 id="stats-title" class="text-sm sm:text-base font-bold text-white">Статистика</h2>
                             <p id="stats-period-label" class="text-xs text-slate-400 mt-0.5"></p>
                         </div>
-                        <button id="btn-export-csv" onclick="exportStatsCSV()" class="hidden px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-600/30 rounded-xl text-xs font-semibold transition self-start sm:self-auto">
+                        <button type="button" id="btn-export-csv" onclick="exportStatsCSV()" class="hidden px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-600/30 rounded-xl text-xs font-semibold transition self-start sm:self-auto active:scale-95">
                             📥 Скачать ведомость (Excel/CSV)
                         </button>
                     </div>
 
                     <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80">
                         <div class="flex flex-wrap gap-1.5">
-                            <button onclick="setStatsPeriod('week')" id="btn-stat-week" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white">Текущая неделя</button>
-                            <button onclick="setStatsPeriod('month')" id="btn-stat-month" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800">Текущий месяц</button>
-                            <button onclick="setStatsPeriod('all')" id="btn-stat-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800">Всё время</button>
-                            <button onclick="setStatsPeriod('custom')" id="btn-stat-custom" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800">От – До</button>
+                            <button type="button" onclick="setStatsPeriod('week')" id="btn-stat-week" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white active:scale-95">Текущая неделя</button>
+                            <button type="button" onclick="setStatsPeriod('month')" id="btn-stat-month" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800 active:scale-95">Текущий месяц</button>
+                            <button type="button" onclick="setStatsPeriod('all')" id="btn-stat-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800 active:scale-95">Всё время</button>
+                            <button type="button" onclick="setStatsPeriod('custom')" id="btn-stat-custom" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800 active:scale-95">От – До</button>
                         </div>
 
                         <div id="stats-custom-dates" class="hidden flex flex-wrap items-center gap-2">
@@ -163,11 +163,11 @@
                     <h3 id="student-modal-title" class="text-sm sm:text-base font-bold text-white truncate pr-2">История пропусков</h3>
                     <p id="student-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
                 </div>
-                <button onclick="closeModal('student-detail-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+                <button type="button" onclick="closeModal('student-detail-modal')" class="text-slate-400 hover:text-white text-xl px-2">&times;</button>
             </div>
             <div id="student-absences-container" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm"></div>
             <div class="mt-4 pt-3 border-t border-slate-800 flex justify-end">
-                <button onclick="closeModal('student-detail-modal')" class="w-full sm:w-auto px-5 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold">Закрыть</button>
+                <button type="button" onclick="closeModal('student-detail-modal')" class="w-full sm:w-auto px-5 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold active:scale-95">Закрыть</button>
             </div>
         </div>
     </div>
@@ -175,14 +175,17 @@
     <!-- Модалка: Посещаемость -->
     <div id="attendance-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col">
-            <div class="flex justify-between items-center mb-3 pb-2.5 border-b border-slate-800">
-                <h3 id="modal-title" class="text-sm sm:text-base font-bold text-white truncate pr-2">Посещаемость</h3>
-                <button onclick="closeModal('attendance-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+            <div class="flex justify-between items-center mb-3 pb-2.5 border-b border-slate-800 gap-2">
+                <h3 id="modal-title" class="text-sm sm:text-base font-bold text-white truncate">Посещаемость</h3>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-show-all-students" onclick="showAllStudentsInModal()" class="hidden px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-lg text-[11px] font-semibold">Показать всех</button>
+                    <button type="button" onclick="closeModal('attendance-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+                </div>
             </div>
             <div id="students-container" class="flex-1 overflow-y-auto space-y-2 pr-1 divide-y divide-slate-800/50"></div>
             <div class="mt-4 pt-3 border-t border-slate-800 flex flex-col sm:flex-row justify-end gap-2.5">
-                <button onclick="closeModal('attendance-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold">Отмена</button>
-                <button onclick="saveAttendance()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30">Сохранить</button>
+                <button type="button" onclick="closeModal('attendance-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold active:scale-95">Отмена</button>
+                <button type="button" id="btn-save-attendance" onclick="saveAttendance()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 active:scale-95">Сохранить</button>
             </div>
         </div>
     </div>
@@ -195,7 +198,7 @@
                     <h3 class="text-sm sm:text-base font-bold text-white">Редактирование ДЗ</h3>
                     <p id="hw-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
                 </div>
-                <button onclick="closeModal('homework-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+                <button type="button" onclick="closeModal('homework-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
             </div>
             <div class="space-y-3">
                 <div>
@@ -216,8 +219,8 @@
                 </div>
             </div>
             <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row justify-end gap-2.5">
-                <button onclick="closeModal('homework-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold">Отмена</button>
-                <button id="btn-save-hw" onclick="saveHomework()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Сохранить</button>
+                <button type="button" onclick="closeModal('homework-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold active:scale-95">Отмена</button>
+                <button type="button" id="btn-save-hw" onclick="saveHomework()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold active:scale-95">Сохранить</button>
             </div>
         </div>
     </div>
@@ -230,7 +233,7 @@
                     <h3 class="text-sm sm:text-base font-bold text-white">Замена и аудитория</h3>
                     <p id="override-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
                 </div>
-                <button onclick="closeModal('override-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+                <button type="button" onclick="closeModal('override-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
             </div>
             <div class="space-y-3">
                 <div>
@@ -257,8 +260,8 @@
                 </div>
             </div>
             <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row justify-end gap-2.5">
-                <button onclick="closeModal('override-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold">Отмена</button>
-                <button onclick="saveOverride()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">Сохранить</button>
+                <button type="button" onclick="closeModal('override-modal')" class="w-full sm:w-auto px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold active:scale-95">Отмена</button>
+                <button type="button" id="btn-save-override" onclick="saveOverride()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold active:scale-95">Сохранить</button>
             </div>
         </div>
     </div>
@@ -268,11 +271,11 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center pb-2.5 border-b border-slate-800">
                 <h3 id="detail-subject-title" class="text-sm sm:text-base font-bold text-white truncate pr-2">Информация о паре</h3>
-                <button onclick="closeModal('pair-detail-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
+                <button type="button" onclick="closeModal('pair-detail-modal')" class="text-slate-400 hover:text-white text-xl px-1">&times;</button>
             </div>
             <div id="pair-detail-content" class="space-y-3 text-xs sm:text-sm text-slate-300"></div>
             <div class="pt-3 border-t border-slate-800 flex justify-end">
-                <button onclick="closeModal('pair-detail-modal')" class="w-full sm:w-auto px-5 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold">Закрыть</button>
+                <button type="button" onclick="closeModal('pair-detail-modal')" class="w-full sm:w-auto px-5 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-semibold active:scale-95">Закрыть</button>
             </div>
         </div>
     </div>
@@ -293,6 +296,8 @@
         let currentScheduleId = null;
         let currentPairSubgroup = null;
         let currentAttendanceDate = null;
+        let cachedModalStudents = [];
+        let cachedModalAttMap = {};
         let lastLoadedStats = [];
 
         window.scheduleItemsMap = {};
@@ -307,6 +312,14 @@
             4: '14:30 – 16:00',
             5: '16:10 – 17:40'
         };
+
+        function normalizeSubgroup(val) {
+            const s = String(val || '').trim().toLowerCase();
+            if (!s || s === 'общая' || s === 'все' || s === '1,2' || s === '1/2' || s === '1 и 2') return 'all';
+            if (s.includes('1') && !s.includes('2')) return '1';
+            if (s.includes('2') && !s.includes('1')) return '2';
+            return s;
+        }
 
         function getLocalISO(d) {
             const year = d.getFullYear();
@@ -416,15 +429,15 @@
             const dayWrap = document.getElementById('day-selector-wrapper');
 
             if (mode === 'single') {
-                btnSingle.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white';
-                btnRange.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+                btnSingle.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white active:scale-95';
+                btnRange.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95';
                 singleWrap.classList.remove('hidden');
                 rangeWrap.classList.add('hidden');
                 weekWrap.classList.remove('hidden');
                 dayWrap.classList.remove('hidden');
             } else {
-                btnRange.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white';
-                btnSingle.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+                btnRange.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white active:scale-95';
+                btnSingle.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95';
                 singleWrap.classList.add('hidden');
                 rangeWrap.classList.remove('hidden');
                 weekWrap.classList.add('hidden');
@@ -447,8 +460,8 @@
                 const btn = document.getElementById(`btn-sub-${s}`);
                 if (btn) {
                     btn.className = s === currentSubgroupFilter
-                        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white'
-                        : 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+                        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white active:scale-95'
+                        : 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95';
                 }
             });
         }
@@ -458,25 +471,25 @@
                 const btn = document.getElementById(`btn-week-${w}`);
                 if (btn) {
                     if (w === 'current') {
-                        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30';
+                        btn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600/30 active:scale-95';
                     } else {
-                        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white';
+                        btn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white active:scale-95';
                     }
                 }
             });
             if (currentWeekFilter !== 'current') {
                 const activeBtn = document.getElementById(`btn-week-${currentWeekFilter}`);
-                if (activeBtn) activeBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-sm';
+                if (activeBtn) activeBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-sm active:scale-95';
             }
         }
 
         function updateDayButtons() {
             dayNamesList.forEach(d => {
                 const btn = document.getElementById(`btn-day-${d}`);
-                if (btn) btn.className = 'px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition';
+                if (btn) btn.className = 'px-3 py-1.5 bg-slate-950 border border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition active:scale-95';
             });
             const activeBtn = document.getElementById(`btn-day-${currentDayFilter}`);
-            if (activeBtn) activeBtn.className = 'px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition shadow-sm';
+            if (activeBtn) activeBtn.className = 'px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition shadow-sm active:scale-95';
         }
 
         function setWeekFilter(week) {
@@ -487,6 +500,9 @@
             if (week === 'current') {
                 dateInput.value = todayStr;
                 currentWeekFilter = realCurrentWeek;
+                const todayName = daysMap[new Date().getDay()];
+                currentDayFilter = (todayName && todayName !== 'Воскресенье') ? todayName : 'all';
+                updateDayButtons();
             } else if (week === 'all') {
                 currentWeekFilter = 'all';
             } else {
@@ -496,6 +512,10 @@
                     let targetDate = parseLocalISO(todayStr);
                     targetDate.setDate(targetDate.getDate() + 7);
                     dateInput.value = getLocalISO(targetDate);
+                }
+                if (currentDayFilter !== 'all') {
+                    const weekDates = getWeekDates(dateInput.value);
+                    if (weekDates[currentDayFilter]) dateInput.value = weekDates[currentDayFilter];
                 }
                 currentWeekFilter = week;
             }
@@ -510,6 +530,7 @@
             
             if (day !== 'all') {
                 const dateInput = document.getElementById('attendance-date');
+                if (!dateInput.value) dateInput.value = getLocalISO(new Date());
                 const weekDates = getWeekDates(dateInput.value);
                 if (weekDates[day]) {
                     dateInput.value = weekDates[day];
@@ -523,7 +544,8 @@
             if (!val) return;
             const dateObj = parseLocalISO(val);
             
-            currentDayFilter = daysMap[dateObj.getDay()];
+            const dName = daysMap[dateObj.getDay()];
+            currentDayFilter = dName === 'Воскресенье' ? 'all' : dName;
             currentWeekFilter = getAcademicWeekType(val);
             
             updateDayButtons();
@@ -533,8 +555,11 @@
 
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const btn = document.getElementById('btn-login');
             const login = document.getElementById('login').value.trim();
             const password = document.getElementById('password').value.trim();
+            btn.disabled = true;
+            btn.textContent = 'Вход...';
             try {
                 const res = await fetch('/api/login', {
                     method: 'POST',
@@ -546,7 +571,11 @@
                     localStorage.setItem('user', JSON.stringify(data));
                     window.location.reload();
                 } else { alert(data.error || 'Ошибка входа'); }
-            } catch (err) { alert('Ошибка сервера'); }
+            } catch (err) { alert('Ошибка соединения с сервером'); }
+            finally {
+                btn.disabled = false;
+                btn.textContent = 'Войти в систему';
+            }
         });
 
         function logout() {
@@ -561,14 +590,14 @@
             const v2 = document.getElementById('view-stats');
 
             if (tab === 'schedule') {
-                btn1.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition';
-                btn2.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
+                btn1.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition active:scale-95';
+                btn2.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition active:scale-95';
                 v1.classList.remove('hidden');
                 v2.classList.add('hidden');
                 loadSchedule();
             } else {
-                btn2.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition';
-                btn1.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition';
+                btn2.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold transition active:scale-95';
+                btn1.className = 'px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition active:scale-95';
                 v2.classList.remove('hidden');
                 v1.classList.add('hidden');
                 setStatsPeriod(currentStatsPeriod);
@@ -656,8 +685,8 @@
                     dayBlocks = dayBlocks.map(block => ({
                         ...block,
                         items: block.items.filter(item => {
-                            const sub = String(item.subgroup || '').trim();
-                            return !sub || sub === 'Общая' || sub === 'общая' || sub === currentSubgroupFilter;
+                            const norm = normalizeSubgroup(item.subgroup);
+                            return norm === 'all' || norm === currentSubgroupFilter;
                         })
                     })).filter(b => b.items.length > 0);
                 }
@@ -670,16 +699,16 @@
                             <p class="text-slate-300 text-xs sm:text-sm font-medium">На выбранную дату и фильтр пар нет.</p>
                             <div class="flex flex-wrap justify-center gap-2">
                                 ${currentDateMode === 'single' && currentDayFilter !== 'all' ? `
-                                    <button onclick="setDayFilter('all')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition">
+                                    <button type="button" onclick="setDayFilter('all')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition">
                                         Показать всю неделю
                                     </button>
                                 ` : ''}
                                 ${currentDateMode === 'single' && currentWeekFilter !== 'all' ? `
-                                    <button onclick="setWeekFilter('${altWeek}')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition">
+                                    <button type="button" onclick="setWeekFilter('${altWeek}')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition">
                                         Переключить на ${altWeekLabel} неделю
                                     </button>
                                 ` : ''}
-                                <button onclick="setDateMode('single'); setWeekFilter('all'); setDayFilter('all');" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition">
+                                <button type="button" onclick="setDateMode('single'); setSubgroupFilter('all'); setWeekFilter('all'); setDayFilter('all');" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition">
                                     Показать все пары
                                 </button>
                             </div>
@@ -728,9 +757,11 @@
                                     else if (isDone) cardBorder = 'border-emerald-500/40 bg-emerald-950/10';
                                     else if (isReplacement) cardBorder = 'border-amber-500/40 bg-amber-950/10';
 
+                                    const cardClickableClass = (!canManage && user.role !== 'kurator') ? 'hover:border-indigo-500/50 cursor-pointer' : '';
+
                                     return `
                                         <div onclick="handlePairClick('${itemKey}')" 
-                                             class="p-3.5 sm:p-4 bg-slate-950/60 border ${cardBorder} rounded-2xl flex flex-col gap-3 hover:border-indigo-500/50 transition cursor-pointer">
+                                             class="p-3.5 sm:p-4 bg-slate-950/60 border ${cardBorder} ${cardClickableClass} rounded-2xl flex flex-col gap-3 transition">
                                             <div class="space-y-1.5">
                                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                                     <span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg text-[11px] sm:text-xs font-semibold">Пара ${item.pair_number}</span>
@@ -753,20 +784,20 @@
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2 w-full justify-between pt-2 border-t border-slate-900" onclick="event.stopPropagation()">
                                                 ${user.role === 'student' && item.homework ? `
-                                                    <button onclick="toggleHomeworkStatus(${item.id}, ${!isDone}, '${dateIso}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isDone ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white'}">
+                                                    <button type="button" onclick="toggleHomeworkStatus(${item.id}, ${!isDone}, '${dateIso}', this)" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 ${isDone ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white'}">
                                                         ${isDone ? 'Снять отметку' : '✓ Сделано'}
                                                     </button>
                                                 ` : '<div></div>'}
                                                 
                                                 ${canManage ? `
                                                     <div class="flex flex-wrap items-center gap-2 ml-auto">
-                                                        <button onclick="openOverrideModal('${itemKey}')" class="px-3 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 transition rounded-xl text-xs font-medium">
+                                                        <button type="button" onclick="openOverrideModal('${itemKey}')" class="px-3 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 transition rounded-xl text-xs font-medium active:scale-95">
                                                             Замена / Каб.
                                                         </button>
-                                                        <button onclick="openAttendanceModal('${itemKey}')" class="px-3 py-2 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-600/20 transition rounded-xl text-xs font-semibold">
+                                                        <button type="button" onclick="openAttendanceModal('${itemKey}', this)" class="px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-600/30 transition rounded-xl text-xs font-semibold active:scale-95">
                                                             Посещаемость
                                                         </button>
-                                                        <button onclick="openHomeworkModal('${itemKey}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition rounded-xl text-xs font-medium">
+                                                        <button type="button" onclick="openHomeworkModal('${itemKey}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition rounded-xl text-xs font-medium active:scale-95">
                                                             ДЗ
                                                         </button>
                                                     </div>
@@ -785,7 +816,11 @@
             }
         }
 
-        async function toggleHomeworkStatus(scheduleId, isCompleted, dateStr) {
+        async function toggleHomeworkStatus(scheduleId, isCompleted, dateStr, btnEl) {
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'Обновление...';
+            }
             try {
                 const res = await fetch('/api/homework-status', {
                     method: 'POST',
@@ -815,7 +850,7 @@
                 ]);
                 const attendance = await attRes.json();
                 const statusData = await statusRes.json();
-                const myRecord = attendance.find(a => a.student_id === user.id);
+                const myRecord = Array.isArray(attendance) ? attendance.find(a => a.student_id === user.id) : null;
 
                 let statusText = '<span class="text-emerald-400 font-semibold">Присутствует / Не отмечен</span>';
                 if (myRecord) {
@@ -886,8 +921,6 @@
                     const file = fileInput.files[0];
                     if (file.size > 8 * 1024 * 1024) {
                         alert('Файл слишком большой (максимум 8 МБ).');
-                        saveBtn.disabled = false;
-                        saveBtn.textContent = 'Сохранить';
                         return;
                     }
 
@@ -909,8 +942,6 @@
                         homework_file = uploadData.url;
                     } else {
                         alert('Не удалось загрузить файл.');
-                        saveBtn.disabled = false;
-                        saveBtn.textContent = 'Сохранить';
                         return;
                     }
                 }
@@ -925,10 +956,11 @@
                     closeModal('homework-modal');
                     loadSchedule();
                 } else {
-                    alert('Ошибка сохранения ДЗ');
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.error || 'Ошибка сохранения ДЗ');
                 }
             } catch (err) {
-                alert('Ошибка сервера');
+                alert('Ошибка соединения с сервером');
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.textContent = 'Сохранить';
@@ -951,12 +983,15 @@
         }
 
         async function saveOverride() {
+            const btn = document.getElementById('btn-save-override');
             const room = document.getElementById('ov-room-input').value.trim();
             const subject = document.getElementById('ov-subject-input').value.trim();
             const teacher = document.getElementById('ov-teacher-input').value.trim();
             const is_replacement = document.getElementById('ov-replacement-check').checked;
             const is_cancelled = document.getElementById('ov-cancelled-check').checked;
 
+            btn.disabled = true;
+            btn.textContent = 'Сохранение...';
             try {
                 const res = await fetch('/api/schedule/override', {
                     method: 'POST',
@@ -976,66 +1011,111 @@
                     closeModal('override-modal');
                     loadSchedule();
                 } else {
-                    alert('Ошибка сохранения изменений');
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.error || 'Ошибка сохранения изменений');
                 }
-            } catch (err) { alert('Ошибка сервера'); }
+            } catch (err) { alert('Ошибка соединения с сервером'); }
+            finally {
+                btn.disabled = false;
+                btn.textContent = 'Сохранить';
+            }
         }
 
-        async function openAttendanceModal(itemKey) {
+        function renderStudentsRows(studentsList, attMap) {
+            const container = document.getElementById('students-container');
+            if (!studentsList || studentsList.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 text-xs text-center py-6">В этой подгруппе не найдено студентов. Нажмите «Показать всех» вверху окна.</p>';
+                return;
+            }
+            container.innerHTML = studentsList.map(s => {
+                const record = attMap[s.id] || { status: 'present', comment: '' };
+                return `
+                    <div class="py-3 px-1 flex flex-col gap-2 student-row" data-id="${s.id}">
+                        <div class="flex items-center justify-between">
+                            <p class="font-medium text-xs text-white">${s.name}</p>
+                            <span class="text-[10px] text-slate-500">Подгруппа: ${s.subgroup || 'не указ.'}</span>
+                        </div>
+                        <div class="flex items-center gap-2 w-full">
+                            <select class="status-select flex-1 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
+                                <option value="present" ${record.status === 'present' ? 'selected' : ''}>Присутствует</option>
+                                <option value="absent_invalid" ${record.status === 'absent_invalid' ? 'selected' : ''}>Н — 2 ч. (неув)</option>
+                                <option value="absent_valid" ${record.status === 'absent_valid' ? 'selected' : ''}>Н — 2 ч. (ув)</option>
+                            </select>
+                            <input type="text" placeholder="Комментарий" value="${record.comment || ''}" class="comment-input w-28 sm:w-40 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showAllStudentsInModal() {
+            renderStudentsRows(cachedModalStudents, cachedModalAttMap);
+            document.getElementById('btn-show-all-students').classList.add('hidden');
+        }
+
+        async function openAttendanceModal(itemKey, btnEl) {
             const item = window.scheduleItemsMap[itemKey];
-            if (!item) return;
+            if (!item) {
+                alert('Данные пары не найдены. Обновите страницу.');
+                return;
+            }
 
             currentScheduleId = item.id;
             currentPairSubgroup = item.subgroup ? item.subgroup.trim() : '';
             currentAttendanceDate = item.dateIso;
-            
-            let subTitle = currentPairSubgroup ? ` (Подгруппа ${currentPairSubgroup})` : ' (Общая пара)';
+
+            const normPairSub = normalizeSubgroup(currentPairSubgroup);
+            let subTitle = normPairSub !== 'all' ? ` (Подгруппа ${normPairSub})` : ' (Общая пара)';
             document.getElementById('modal-title').textContent = `${item.subject}${subTitle} — ${formatDateFriendly(item.dateIso)}`;
-            
+
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'Открытие...';
+            }
+
             try {
                 const [studentsRes, attRes] = await Promise.all([
                     fetch('/api/students'),
                     fetch(`/api/attendance?date=${item.dateIso}&schedule_id=${item.id}`)
                 ]);
-                let students = await studentsRes.json();
+
+                if (!studentsRes.ok || !attRes.ok) {
+                    throw new Error('Сервер вернул ошибку при загрузке списка');
+                }
+
+                const allStudents = await studentsRes.json();
                 const attendance = await attRes.json();
-                
-                if (currentPairSubgroup && currentPairSubgroup !== 'Общая' && currentPairSubgroup !== 'общая' && currentPairSubgroup !== '') {
-                    students = students.filter(s => String(s.subgroup) === String(currentPairSubgroup));
+
+                cachedModalStudents = Array.isArray(allStudents) ? allStudents : [];
+                cachedModalAttMap = {};
+                if (Array.isArray(attendance)) {
+                    attendance.forEach(a => { cachedModalAttMap[a.student_id] = a; });
                 }
 
-                const attMap = {};
-                attendance.forEach(a => { attMap[a.student_id] = a; });
+                let displayedStudents = cachedModalStudents;
+                const showAllBtn = document.getElementById('btn-show-all-students');
 
-                const container = document.getElementById('students-container');
-                if (students.length === 0) {
-                    container.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">В этой подгруппе не найдено студентов.</p>';
+                if (normPairSub !== 'all') {
+                    displayedStudents = cachedModalStudents.filter(s => normalizeSubgroup(s.subgroup) === normPairSub);
+                    showAllBtn.classList.remove('hidden');
                 } else {
-                    container.innerHTML = students.map(s => {
-                        const record = attMap[s.id] || { status: 'present', comment: '' };
-                        return `
-                            <div class="py-3 px-1 flex flex-col gap-2 student-row" data-id="${s.id}">
-                                <div>
-                                    <p class="font-medium text-xs text-white">${s.name}</p>
-                                    <span class="text-[10px] text-slate-500">Подгруппа: ${s.subgroup || 1}</span>
-                                </div>
-                                <div class="flex items-center gap-2 w-full">
-                                    <select class="status-select flex-1 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
-                                        <option value="present" ${record.status === 'present' ? 'selected' : ''}>Присутствует</option>
-                                        <option value="absent_invalid" ${record.status === 'absent_invalid' ? 'selected' : ''}>Н — 2 ч. (неув)</option>
-                                        <option value="absent_valid" ${record.status === 'absent_valid' ? 'selected' : ''}>Н — 2 ч. (ув)</option>
-                                    </select>
-                                    <input type="text" placeholder="Комментарий" value="${record.comment || ''}" class="comment-input w-28 sm:w-40 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
+                    showAllBtn.classList.add('hidden');
                 }
+
+                renderStudentsRows(displayedStudents, cachedModalAttMap);
                 document.getElementById('attendance-modal').classList.remove('hidden');
-            } catch (err) { alert('Ошибка загрузки'); }
+            } catch (err) {
+                alert('Ошибка загрузки списка студентов: ' + err.message);
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = 'Посещаемость';
+                }
+            }
         }
 
         async function saveAttendance() {
+            const btn = document.getElementById('btn-save-attendance');
             const rows = document.querySelectorAll('.student-row');
             const records = [];
 
@@ -1047,15 +1127,27 @@
                 });
             });
 
+            btn.disabled = true;
+            btn.textContent = 'Сохранение...';
             try {
                 const res = await fetch('/api/attendance', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ date: currentAttendanceDate, schedule_id: currentScheduleId, records, userRole: user.role })
                 });
-                if (res.ok) { closeModal('attendance-modal'); alert('Сохранено!'); }
-                else { alert('Ошибка сохранения'); }
-            } catch (err) { alert('Ошибка сервера'); }
+                if (res.ok) {
+                    closeModal('attendance-modal');
+                    alert('Посещаемость сохранена!');
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.error || 'Ошибка сохранения посещаемости');
+                }
+            } catch (err) {
+                alert('Ошибка соединения с сервером');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Сохранить';
+            }
         }
 
         function closeModal(modalId) {
@@ -1068,8 +1160,8 @@
                 const btn = document.getElementById(`btn-stat-${p}`);
                 if (btn) {
                     btn.className = p === period
-                        ? 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white'
-                        : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800';
+                        ? 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white active:scale-95'
+                        : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-300 hover:text-white border border-slate-800 active:scale-95';
                 }
             });
 
@@ -1126,6 +1218,7 @@
 
             const range = getActiveStatsRange();
             periodLabel.textContent = `${range.label} • 1 пропуск (н) = 2 часа`;
+            container.innerHTML = '<p class="text-slate-400 text-xs py-4">Загрузка статистики...</p>';
 
             const queryParams = new URLSearchParams();
             if (range.from) queryParams.set('from', range.from);
@@ -1137,6 +1230,7 @@
                 try {
                     const res = await fetch(`/api/stats?${queryParams.toString()}`);
                     const stats = await res.json();
+                    if (!res.ok) throw new Error(stats.error || 'Ошибка загрузки');
                     lastLoadedStats = stats;
 
                     let totalInvalidPairs = 0;
@@ -1191,7 +1285,7 @@
                             </tbody>
                         </table>
                     `;
-                } catch (err) { container.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки статистики</p>'; }
+                } catch (err) { container.innerHTML = `<p class="text-rose-400 text-xs">Ошибка загрузки статистики: ${err.message}</p>`; }
             } else {
                 title.textContent = 'Моя история пропусков';
                 exportBtn.classList.add('hidden');
@@ -1199,6 +1293,7 @@
                     queryParams.set('student_id', user.id);
                     const res = await fetch(`/api/student-absences?${queryParams.toString()}`);
                     let absences = await res.json();
+                    if (!res.ok) throw new Error(absences.error || 'Ошибка загрузки');
                     absences = filterByDateRangeClientSide(absences, range.from, range.to);
 
                     let invCount = 0;
@@ -1256,7 +1351,7 @@
                             </tbody>
                         </table>
                     `;
-                } catch (err) { container.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки</p>'; }
+                } catch (err) { container.innerHTML = `<p class="text-rose-400 text-xs">Ошибка загрузки: ${err.message}</p>`; }
             }
         }
 
