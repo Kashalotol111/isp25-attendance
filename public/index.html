@@ -314,7 +314,8 @@
         };
 
         function normalizeSubgroup(val) {
-            const s = String(val || '').trim().toLowerCase();
+            if (val === null || val === undefined) return 'all';
+            const s = String(val).trim().toLowerCase();
             if (!s || s === 'общая' || s === 'все' || s === '1,2' || s === '1/2' || s === '1 и 2') return 'all';
             if (s.includes('1') && !s.includes('2')) return '1';
             if (s.includes('2') && !s.includes('1')) return '2';
@@ -329,15 +330,16 @@
         }
 
         function parseLocalISO(isoStr) {
-            const [y, m, d] = isoStr.split('-').map(Number);
+            const clean = String(isoStr || '').split('T')[0];
+            const [y, m, d] = clean.split('-').map(Number);
             return new Date(y, m - 1, d);
         }
 
         function formatDateFriendly(isoStr) {
             if (!isoStr) return '';
-            const clean = isoStr.split('T')[0];
+            const clean = String(isoStr).split('T')[0];
             const [y, m, d] = clean.split('-');
-            return `${d}.${m}.${y.slice(-2)}`;
+            return `${d}.${m}.${String(y).slice(-2)}`;
         }
 
         function getAcademicWeekType(dateStr) {
@@ -397,7 +399,7 @@
             document.getElementById('app-view').classList.remove('hidden');
 
             const roleLabel = getRoleLabel(user.role);
-            const cleanName = (user.full_name || '').trim();
+            const cleanName = String(user.full_name || '').trim();
             document.getElementById('user-info').textContent = cleanName.toLowerCase().includes(roleLabel.toLowerCase())
                 ? cleanName
                 : `${cleanName} (${roleLabel})`;
@@ -418,6 +420,40 @@
             updateSubgroupButtons();
             loadSchedule();
         }
+
+        // Единый обработчик кликов по карточкам и таблицам
+        document.addEventListener('click', (e) => {
+            const actionBtn = e.target.closest('[data-action]');
+            if (actionBtn) {
+                e.stopPropagation();
+                const action = actionBtn.getAttribute('data-action');
+                const key = actionBtn.getAttribute('data-key');
+
+                if (action === 'attendance') {
+                    openAttendanceModal(key, actionBtn);
+                } else if (action === 'override') {
+                    openOverrideModal(key);
+                } else if (action === 'homework') {
+                    openHomeworkModal(key);
+                } else if (action === 'toggle-hw') {
+                    const schedId = actionBtn.getAttribute('data-schedule-id');
+                    const done = actionBtn.getAttribute('data-done') === 'true';
+                    const dateIso = actionBtn.getAttribute('data-date');
+                    toggleHomeworkStatus(schedId, done, dateIso, actionBtn);
+                } else if (action === 'student-absences') {
+                    const stId = actionBtn.getAttribute('data-student-id');
+                    const stName = actionBtn.getAttribute('data-student-name');
+                    openStudentAbsences(stId, stName);
+                }
+                return;
+            }
+
+            const pairCard = e.target.closest('[data-pair-card]');
+            if (pairCard) {
+                const key = pairCard.getAttribute('data-pair-card');
+                handlePairClick(key);
+            }
+        });
 
         function setDateMode(mode) {
             currentDateMode = mode;
@@ -760,14 +796,14 @@
                                     const cardClickableClass = (!canManage && user.role !== 'kurator') ? 'hover:border-indigo-500/50 cursor-pointer' : '';
 
                                     return `
-                                        <div onclick="handlePairClick('${itemKey}')" 
+                                        <div data-pair-card="${itemKey}" 
                                              class="p-3.5 sm:p-4 bg-slate-950/60 border ${cardBorder} ${cardClickableClass} rounded-2xl flex flex-col gap-3 transition">
                                             <div class="space-y-1.5">
                                                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                                     <span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg text-[11px] sm:text-xs font-semibold">Пара ${item.pair_number}</span>
                                                     ${timeStr ? `<span class="px-2 py-0.5 bg-slate-900 text-slate-300 border border-slate-800 rounded-lg text-[11px]">🕒 ${timeStr}</span>` : ''}
                                                     ${roomStr ? `<span class="px-2 py-0.5 bg-slate-900 text-amber-400 border border-slate-800 rounded-lg text-[11px] font-semibold">🚪 ${roomStr}</span>` : ''}
-                                                    <span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[11px] sm:text-xs">Подгруппа: ${item.subgroup || 'Общая'}</span>
+                                                    <span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded-lg text-[11px] sm:text-xs">Подгруппа: ${item.subgroup != null && item.subgroup !== '' ? item.subgroup : 'Общая'}</span>
                                                     ${isReplacement && !isCancelled ? '<span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-[11px] font-semibold">🔄 Замена</span>' : ''}
                                                     ${isCancelled ? '<span class="px-2 py-0.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg text-[11px] font-semibold">❌ Отменена</span>' : ''}
                                                     ${isDone ? '<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg text-[11px] font-semibold">✓ Выполнено</span>' : ''}
@@ -782,22 +818,22 @@
                                                     </div>
                                                 ` : ''}
                                             </div>
-                                            <div class="flex flex-wrap items-center gap-2 w-full justify-between pt-2 border-t border-slate-900" onclick="event.stopPropagation()">
+                                            <div class="flex flex-wrap items-center gap-2 w-full justify-between pt-2 border-t border-slate-900">
                                                 ${user.role === 'student' && item.homework ? `
-                                                    <button type="button" onclick="toggleHomeworkStatus(${item.id}, ${!isDone}, '${dateIso}', this)" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 ${isDone ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white'}">
+                                                    <button type="button" data-action="toggle-hw" data-schedule-id="${item.id}" data-done="${!isDone}" data-date="${dateIso}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 ${isDone ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white'}">
                                                         ${isDone ? 'Снять отметку' : '✓ Сделано'}
                                                     </button>
                                                 ` : '<div></div>'}
                                                 
                                                 ${canManage ? `
                                                     <div class="flex flex-wrap items-center gap-2 ml-auto">
-                                                        <button type="button" onclick="openOverrideModal('${itemKey}')" class="px-3 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 transition rounded-xl text-xs font-medium active:scale-95">
+                                                        <button type="button" data-action="override" data-key="${itemKey}" class="px-3 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 transition rounded-xl text-xs font-medium active:scale-95">
                                                             Замена / Каб.
                                                         </button>
-                                                        <button type="button" onclick="openAttendanceModal('${itemKey}', this)" class="px-3 py-2 bg-indigo-600/15 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-600/30 transition rounded-xl text-xs font-semibold active:scale-95">
+                                                        <button type="button" data-action="attendance" data-key="${itemKey}" class="px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-600/30 transition rounded-xl text-xs font-semibold active:scale-95">
                                                             Посещаемость
                                                         </button>
-                                                        <button type="button" onclick="openHomeworkModal('${itemKey}')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition rounded-xl text-xs font-medium active:scale-95">
+                                                        <button type="button" data-action="homework" data-key="${itemKey}" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition rounded-xl text-xs font-medium active:scale-95">
                                                             ДЗ
                                                         </button>
                                                     </div>
@@ -833,24 +869,24 @@
         }
 
         async function handlePairClick(itemKey) {
-            if (canManage || user.role === 'kurator') return;
-            const item = window.scheduleItemsMap[itemKey];
-            if (!item) return;
-
-            document.getElementById('detail-subject-title').textContent = item.subject;
-            const content = document.getElementById('pair-detail-content');
-            
-            content.innerHTML = '<p class="text-slate-400 text-xs">Загрузка информации...</p>';
-            document.getElementById('pair-detail-modal').classList.remove('hidden');
-
             try {
+                if (canManage || user.role === 'kurator') return;
+                const item = window.scheduleItemsMap[itemKey];
+                if (!item) return;
+
+                document.getElementById('detail-subject-title').textContent = item.subject;
+                const content = document.getElementById('pair-detail-content');
+                
+                content.innerHTML = '<p class="text-slate-400 text-xs">Загрузка информации...</p>';
+                document.getElementById('pair-detail-modal').classList.remove('hidden');
+
                 const [attRes, statusRes] = await Promise.all([
                     fetch(`/api/attendance?date=${item.dateIso}&schedule_id=${item.id}`),
                     fetch(`/api/homework-status?student_id=${user.id}&date=${item.dateIso}&schedule_id=${item.id}`)
                 ]);
                 const attendance = await attRes.json();
                 const statusData = await statusRes.json();
-                const myRecord = Array.isArray(attendance) ? attendance.find(a => a.student_id === user.id) : null;
+                const myRecord = Array.isArray(attendance) ? attendance.find(a => String(a.student_id) === String(user.id)) : null;
 
                 let statusText = '<span class="text-emerald-400 font-semibold">Присутствует / Не отмечен</span>';
                 if (myRecord) {
@@ -880,21 +916,30 @@
                         </div>
                     </div>
                 `;
-            } catch (err) { content.innerHTML = '<p class="text-rose-400 text-xs">Ошибка загрузки</p>'; }
+            } catch (err) {
+                alert('Ошибка открытия информации о паре: ' + err.message);
+            }
         }
 
         function openHomeworkModal(itemKey) {
-            const item = window.scheduleItemsMap[itemKey];
-            if (!item) return;
+            try {
+                const item = window.scheduleItemsMap[itemKey];
+                if (!item) {
+                    alert('Данные пары не найдены. Обновите страницу.');
+                    return;
+                }
 
-            editScheduleId = item.id;
-            editScheduleDate = item.dateIso;
-            document.getElementById('hw-modal-subtitle').textContent = `${item.subject} — ${formatDateFriendly(item.dateIso)}`;
-            document.getElementById('hw-text-input').value = item.homework || '';
-            document.getElementById('hw-file-input').value = item.homework_file || '';
-            document.getElementById('hw-file-upload').value = '';
-            document.getElementById('hw-upload-status').textContent = '';
-            document.getElementById('homework-modal').classList.remove('hidden');
+                editScheduleId = item.id;
+                editScheduleDate = item.dateIso;
+                document.getElementById('hw-modal-subtitle').textContent = `${item.subject} — ${formatDateFriendly(item.dateIso)}`;
+                document.getElementById('hw-text-input').value = item.homework != null ? String(item.homework) : '';
+                document.getElementById('hw-file-input').value = item.homework_file != null ? String(item.homework_file) : '';
+                document.getElementById('hw-file-upload').value = '';
+                document.getElementById('hw-upload-status').textContent = '';
+                document.getElementById('homework-modal').classList.remove('hidden');
+            } catch (err) {
+                alert('Ошибка открытия окна ДЗ: ' + err.message);
+            }
         }
 
         function readFileAsBase64(file) {
@@ -960,7 +1005,7 @@
                     alert(errData.error || 'Ошибка сохранения ДЗ');
                 }
             } catch (err) {
-                alert('Ошибка соединения с сервером');
+                alert('Ошибка соединения с сервером: ' + err.message);
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.textContent = 'Сохранить';
@@ -968,18 +1013,25 @@
         }
 
         function openOverrideModal(itemKey) {
-            const item = window.scheduleItemsMap[itemKey];
-            if (!item) return;
+            try {
+                const item = window.scheduleItemsMap[itemKey];
+                if (!item) {
+                    alert('Данные пары не найдены. Обновите страницу.');
+                    return;
+                }
 
-            editScheduleId = item.id;
-            editScheduleDate = item.dateIso;
-            document.getElementById('override-modal-subtitle').textContent = `Пара ${item.pair_number} • ${formatDateFriendly(item.dateIso)}`;
-            document.getElementById('ov-room-input').value = item.room || '';
-            document.getElementById('ov-subject-input').value = item.subject || '';
-            document.getElementById('ov-teacher-input').value = item.teacher || '';
-            document.getElementById('ov-replacement-check').checked = !!item.is_replacement;
-            document.getElementById('ov-cancelled-check').checked = !!item.is_cancelled;
-            document.getElementById('override-modal').classList.remove('hidden');
+                editScheduleId = item.id;
+                editScheduleDate = item.dateIso;
+                document.getElementById('override-modal-subtitle').textContent = `Пара ${item.pair_number} • ${formatDateFriendly(item.dateIso)}`;
+                document.getElementById('ov-room-input').value = item.room != null ? String(item.room) : '';
+                document.getElementById('ov-subject-input').value = item.subject != null ? String(item.subject) : '';
+                document.getElementById('ov-teacher-input').value = item.teacher != null ? String(item.teacher) : '';
+                document.getElementById('ov-replacement-check').checked = Boolean(item.is_replacement);
+                document.getElementById('ov-cancelled-check').checked = Boolean(item.is_cancelled);
+                document.getElementById('override-modal').classList.remove('hidden');
+            } catch (err) {
+                alert('Ошибка открытия окна замены: ' + err.message);
+            }
         }
 
         async function saveOverride() {
@@ -1014,7 +1066,7 @@
                     const errData = await res.json().catch(() => ({}));
                     alert(errData.error || 'Ошибка сохранения изменений');
                 }
-            } catch (err) { alert('Ошибка соединения с сервером'); }
+            } catch (err) { alert('Ошибка соединения с сервером: ' + err.message); }
             finally {
                 btn.disabled = false;
                 btn.textContent = 'Сохранить';
@@ -1028,12 +1080,12 @@
                 return;
             }
             container.innerHTML = studentsList.map(s => {
-                const record = attMap[s.id] || { status: 'present', comment: '' };
+                const record = attMap[String(s.id)] || { status: 'present', comment: '' };
                 return `
                     <div class="py-3 px-1 flex flex-col gap-2 student-row" data-id="${s.id}">
                         <div class="flex items-center justify-between">
                             <p class="font-medium text-xs text-white">${s.name}</p>
-                            <span class="text-[10px] text-slate-500">Подгруппа: ${s.subgroup || 'не указ.'}</span>
+                            <span class="text-[10px] text-slate-500">Подгруппа: ${s.subgroup != null && s.subgroup !== '' ? s.subgroup : 'не указ.'}</span>
                         </div>
                         <div class="flex items-center gap-2 w-full">
                             <select class="status-select flex-1 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
@@ -1041,7 +1093,7 @@
                                 <option value="absent_invalid" ${record.status === 'absent_invalid' ? 'selected' : ''}>Н — 2 ч. (неув)</option>
                                 <option value="absent_valid" ${record.status === 'absent_valid' ? 'selected' : ''}>Н — 2 ч. (ув)</option>
                             </select>
-                            <input type="text" placeholder="Комментарий" value="${record.comment || ''}" class="comment-input w-28 sm:w-40 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
+                            <input type="text" placeholder="Комментарий" value="${String(record.comment || '').replace(/"/g, '&quot;')}" class="comment-input w-28 sm:w-40 bg-slate-950 border border-slate-800 text-xs px-2.5 py-2 rounded-xl text-white">
                         </div>
                     </div>
                 `;
@@ -1054,26 +1106,26 @@
         }
 
         async function openAttendanceModal(itemKey, btnEl) {
-            const item = window.scheduleItemsMap[itemKey];
-            if (!item) {
-                alert('Данные пары не найдены. Обновите страницу.');
-                return;
-            }
-
-            currentScheduleId = item.id;
-            currentPairSubgroup = item.subgroup ? item.subgroup.trim() : '';
-            currentAttendanceDate = item.dateIso;
-
-            const normPairSub = normalizeSubgroup(currentPairSubgroup);
-            let subTitle = normPairSub !== 'all' ? ` (Подгруппа ${normPairSub})` : ' (Общая пара)';
-            document.getElementById('modal-title').textContent = `${item.subject}${subTitle} — ${formatDateFriendly(item.dateIso)}`;
-
-            if (btnEl) {
-                btnEl.disabled = true;
-                btnEl.textContent = 'Открытие...';
-            }
-
             try {
+                const item = window.scheduleItemsMap[itemKey];
+                if (!item) {
+                    alert('Данные пары не найдены. Обновите страницу.');
+                    return;
+                }
+
+                currentScheduleId = item.id;
+                currentPairSubgroup = item.subgroup != null ? String(item.subgroup).trim() : '';
+                currentAttendanceDate = item.dateIso;
+
+                const normPairSub = normalizeSubgroup(currentPairSubgroup);
+                let subTitle = normPairSub !== 'all' ? ` (Подгруппа ${normPairSub})` : ' (Общая пара)';
+                document.getElementById('modal-title').textContent = `${item.subject}${subTitle} — ${formatDateFriendly(item.dateIso)}`;
+
+                if (btnEl) {
+                    btnEl.disabled = true;
+                    btnEl.textContent = 'Открытие...';
+                }
+
                 const [studentsRes, attRes] = await Promise.all([
                     fetch('/api/students'),
                     fetch(`/api/attendance?date=${item.dateIso}&schedule_id=${item.id}`)
@@ -1089,7 +1141,7 @@
                 cachedModalStudents = Array.isArray(allStudents) ? allStudents : [];
                 cachedModalAttMap = {};
                 if (Array.isArray(attendance)) {
-                    attendance.forEach(a => { cachedModalAttMap[a.student_id] = a; });
+                    attendance.forEach(a => { cachedModalAttMap[String(a.student_id)] = a; });
                 }
 
                 let displayedStudents = cachedModalStudents;
@@ -1105,7 +1157,7 @@
                 renderStudentsRows(displayedStudents, cachedModalAttMap);
                 document.getElementById('attendance-modal').classList.remove('hidden');
             } catch (err) {
-                alert('Ошибка загрузки списка студентов: ' + err.message);
+                alert('Ошибка открытия посещаемости: ' + err.message);
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -1116,20 +1168,20 @@
 
         async function saveAttendance() {
             const btn = document.getElementById('btn-save-attendance');
-            const rows = document.querySelectorAll('.student-row');
-            const records = [];
-
-            rows.forEach(row => {
-                records.push({
-                    student_id: row.getAttribute('data-id'),
-                    status: row.querySelector('.status-select').value,
-                    comment: row.querySelector('.comment-input').value
-                });
-            });
-
-            btn.disabled = true;
-            btn.textContent = 'Сохранение...';
             try {
+                const rows = document.querySelectorAll('.student-row');
+                const records = [];
+
+                rows.forEach(row => {
+                    records.push({
+                        student_id: row.getAttribute('data-id'),
+                        status: row.querySelector('.status-select').value,
+                        comment: row.querySelector('.comment-input').value
+                    });
+                });
+
+                btn.disabled = true;
+                btn.textContent = 'Сохранение...';
                 const res = await fetch('/api/attendance', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1143,7 +1195,7 @@
                     alert(errData.error || 'Ошибка сохранения посещаемости');
                 }
             } catch (err) {
-                alert('Ошибка соединения с сервером');
+                alert('Ошибка соединения с сервером: ' + err.message);
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Сохранить';
@@ -1202,7 +1254,7 @@
         function filterByDateRangeClientSide(records, from, to) {
             if (!from && !to) return records;
             return records.filter(r => {
-                const d = (r.date || '').split('T')[0];
+                const d = String(r.date || '').split('T')[0];
                 if (from && d < from) return false;
                 if (to && d > to) return false;
                 return true;
@@ -1272,10 +1324,11 @@
                                     const inv = Number(s.invalid_absences) || 0;
                                     const val = Number(s.valid_absences) || 0;
                                     const tot = Number(s.total_absences) || (inv + val);
+                                    const safeNameAttr = String(s.name || '').replace(/"/g, '&quot;');
                                     return `
-                                        <tr onclick="openStudentAbsences(${s.student_id}, '${s.name.replace(/'/g, "\\'")}')" class="hover:bg-slate-800/40 cursor-pointer transition">
+                                        <tr data-action="student-absences" data-student-id="${s.student_id}" data-student-name="${safeNameAttr}" class="hover:bg-slate-800/40 cursor-pointer transition">
                                             <td class="py-3.5 px-3 font-medium text-indigo-400 underline">${s.name}</td>
-                                            <td class="py-3.5 px-3 text-center text-slate-400">${s.subgroup || 1}</td>
+                                            <td class="py-3.5 px-3 text-center text-slate-400">${s.subgroup != null && s.subgroup !== '' ? s.subgroup : 1}</td>
                                             <td class="py-3.5 px-3 text-center text-rose-400 font-semibold">${inv * 2} ч. <span class="text-slate-500 font-normal">(${inv} н.)</span></td>
                                             <td class="py-3.5 px-3 text-center text-amber-400 font-semibold">${val * 2} ч. <span class="text-slate-500 font-normal">(${val} н.)</span></td>
                                             <td class="py-3.5 px-3 text-center font-bold text-white">${tot * 2} ч. <span class="text-slate-400 font-normal">(${tot} н.)</span></td>
@@ -1427,8 +1480,8 @@
                 const tot = Number(s.total_absences) || (inv + val);
                 return [
                     idx + 1,
-                    `"${(s.name || '').replace(/"/g, '""')}"`,
-                    s.subgroup || 1,
+                    `"${String(s.name || '').replace(/"/g, '""')}"`,
+                    s.subgroup != null && s.subgroup !== '' ? s.subgroup : 1,
                     inv * 2,
                     inv,
                     val * 2,
